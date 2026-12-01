@@ -13,7 +13,10 @@ from jsonschema import Draft202012Validator, ValidationError
 from referencing import Registry
 
 from .paths import UnsafePathError, read_bytes, relative_parts, validate_paths
-from .types import ErrorCode, GateId, PkgFlightError, PolicyProfile, PolicyV1, normalize_distribution_name
+from .types import (
+    ErrorCode, GateId, PkgFlightError, PolicyProfile, PolicyV1, normalize_distribution_name,
+    require_command_id,
+)
 
 
 CONFIG_FILE = "pkgflight.toml"
@@ -76,8 +79,10 @@ def _validate_semantics(config: dict) -> None:
     project["distribution"] = normalize_distribution_name(project["distribution"])
     if any(not all(part.isidentifier() for part in target.split(".")) for target in project["import_targets"]):
         raise ValueError("import targets must be dotted Python identifiers")
+    if any(value not in {"3.11", "3.12", "3.13"} for value in project["supported_python"]):
+        raise ValueError("unsupported Python cell")
     commands = config["checks"]["commands"]
-    if len({command["id"] for command in commands}) != len(commands):
+    if len({require_command_id(command["id"]) for command in commands}) != len(commands):
         raise ValueError("check command IDs must be unique")
     artifacts = config["artifacts"]
     validate_paths(artifacts["required_files"])

@@ -106,6 +106,12 @@ def require_digest(value: str) -> str:
     return value
 
 
+def require_command_id(value: str) -> str:
+    if not isinstance(value, str) or re.fullmatch(r"[a-z][a-z0-9-]{1,49}", value) is None:
+        raise ValueError("invalid check command ID")
+    return value
+
+
 def _require_version(value: str, expected: str) -> None:
     if value != expected:
         raise ValueError(f"unsupported schema version {value!r}; expected {expected}")
