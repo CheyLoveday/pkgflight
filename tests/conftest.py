@@ -1,7 +1,10 @@
+import hashlib
+import json
 from pathlib import Path
 import os
 import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -38,3 +41,28 @@ def fixture_repo(tmp_path, monkeypatch):
         return destination
 
     return make
+
+
+@pytest.fixture
+def candidate_inputs(fixture_repo, tmp_path, capsys):
+    from pkgflight.cli import main
+
+    root = fixture_repo()
+    config = root / "pkgflight.toml"
+    cell = f"{sys.version_info.major}.{sys.version_info.minor}"
+    command = (
+        '[[checks.commands]]\nid = "source-check"\nargv = ["python", "-c", "assert True"]\n'
+        'timeout_seconds = 10\nrequired = true'
+    )
+    config.write_text(config.read_text().replace("inspection-only", "pure-python")
+                      .replace('["3.11", "3.12", "3.13"]', json.dumps([cell]))
+                      .replace("commands = []", command))
+    for args in (("add", "pkgflight.toml"),
+                 ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                  "commit", "-m", "approved candidate fixture"),
+                 ("tag", "v0.2.0")):
+        subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, timeout=15)
+    plan = tmp_path / "plan.json"
+    assert main(["plan", "--repo", str(root), "--output", str(plan), "--format=json"]) == 0
+    capsys.readouterr()
+    return root, plan, "sha256:" + hashlib.sha256(plan.read_bytes()).hexdigest()

@@ -46,18 +46,15 @@ def test_cli_help_snapshot(monkeypatch, capsys):
     assert output.err == ""
 
 
-def test_unimplemented_json_error_envelope(capsys):
-    assert cli.main(["verify", "--candidate", ".", "--format", "json"]) == 4
+def test_missing_candidate_is_a_typed_verification_result(capsys, tmp_path):
+    assert cli.main(["verify", "--candidate", str(tmp_path), "--format", "json"]) == 4
     output = capsys.readouterr()
     assert json.loads(output.out) == {
-        "schema_version": "pkgflight-cli-error/v1",
-        "exit_code": 4,
-        "error": {
-            "code": "NOT_IMPLEMENTED", "message": "verify is not available yet.",
-            "gate_id": None, "candidate_id": None, "hint": None,
-        },
+        "schema_version": "pkgflight-verification/v1",
+        "status": "INCOMPLETE", "candidate_id": None, "reason_code": "missing_evidence",
+        "location": "candidate.json", "witness": None,
     }
-    assert output.err == "NOT_IMPLEMENTED: verify is not available yet.\n"
+    assert not output.err
 
 
 @pytest.mark.parametrize("args", [

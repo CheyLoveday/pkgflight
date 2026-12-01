@@ -112,7 +112,11 @@ def _parser() -> ArgumentParser:
         command = commands.add_parser(name, help=help_text)
         command.add_argument("--candidate", type=Path, required=True)
         _add_format(command)
-        command.set_defaults(service=services.unimplemented)
+        if name == "verify":
+            command.add_argument("--expected-id", help="compare with a separately trusted candidate ID")
+            command.set_defaults(service=services.verify)
+        else:
+            command.set_defaults(service=services.unimplemented)
 
     init = commands.add_parser("init", help="preview or apply a new project template")
     init.add_argument("--template", required=True)
