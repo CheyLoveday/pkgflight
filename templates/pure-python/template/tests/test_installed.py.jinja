@@ -1,0 +1,9 @@
+from importlib import import_module, metadata
+from unittest import TestCase
+
+
+class InstalledPackageTest(TestCase):
+    def test_package_imports(self):
+        package = import_module("{{ distribution_name | replace('-', '_') }}")
+        self.assertEqual(package.__name__, "{{ distribution_name | replace('-', '_') }}")
+        self.assertEqual(metadata.metadata("{{ distribution_name }}")["Name"], "{{ distribution_name }}")

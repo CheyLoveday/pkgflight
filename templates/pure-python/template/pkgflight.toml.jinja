@@ -1,0 +1,30 @@
+schema_version = "pkgflight-config/v1"
+
+[project]
+distribution = "{{ distribution_name }}"
+import_targets = ["{{ distribution_name | replace('-', '_') }}"]
+supported_python = ["3.11", "3.12", "3.13"]
+
+[policy]
+profile = "pure-python"
+extra_required_gates = []
+warnings_as_errors = true
+
+[[checks.commands]]
+id = "unit-tests"
+argv = ["python", "-m", "unittest", "discover", "-s", "tests"]
+timeout_seconds = 120
+required = true
+
+[artifacts]
+required_files = ["{{ distribution_name | replace('-', '_') }}/__init__.py"]
+forbidden_globs = ["**/.env", "**/__pycache__/**", "**/.git/**"]
+max_archive_bytes = 104857600
+max_expanded_bytes = 262144000
+max_members = 10000
+
+[release]
+tag_template = "v{version}"
+test_index = "testpypi"
+production_index = "pypi"
+require_human_approval = true

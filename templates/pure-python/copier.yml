@@ -1,0 +1,12 @@
+_min_copier_version: "9.19.1"
+_subdirectory: template
+
+distribution_name:
+  type: str
+  help: Lowercase distribution name, using hyphens between words.
+  validator: >-
+    {% if distribution_name != distribution_name.strip()
+          or distribution_name | length > 64
+          or not (distribution_name | regex_search('^[a-z][a-z0-9]*(-[a-z0-9]+)*$')) %}
+    Use a lowercase distribution name with letters, digits, and single hyphens.
+    {% endif %}
