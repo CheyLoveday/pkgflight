@@ -1,10 +1,16 @@
 # PkgFlight development workspace
 
-PkgFlight is a proposed tool for qualifying pure-Python packages and carrying the same verified distribution files through protected publication. This workspace contains the development design and implementation plan. The source repository and release history are still unverified.
+PkgFlight is being developed to qualify pure-Python packages and carry the same verified distribution files through protected publication. The first development checkpoint provides an installable starter package and version reporting.
+
+```sh
+python -m pip install .
+pkgflight --version
+python -m pkgflight --version
+```
 
 ## Start here
 
-- [Implementation plan and current status](IMPLEMENTATION_PLAN.md). Start with W00 and establish source authority.
+- [Implementation plan](IMPLEMENTATION_PLAN.md) and [development contract](registers/CONTRACT_FREEZE.md).
 - [Original design bundle](docs/design/PkgFlight_Dev_Bundle_20261104/README.md). Read the [product contract](docs/design/PkgFlight_Dev_Bundle_20261104/spec/01_PRODUCT_CONTRACT.md) for scope and the [architecture](docs/design/PkgFlight_Dev_Bundle_20261104/spec/02_ARCHITECTURE.md) for proposed code boundaries.
 - [Wave checkpoints](docs/design/PkgFlight_Dev_Bundle_20261104/WAVES.md), [task tickets](docs/design/PkgFlight_Dev_Bundle_20261104/TASK_INDEX.md), and [acceptance tests](docs/design/PkgFlight_Dev_Bundle_20261104/ACCEPTANCE_TRACEABILITY.md).
 
