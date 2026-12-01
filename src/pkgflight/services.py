@@ -102,6 +102,29 @@ def check_source(args: Namespace) -> CommandResult:
     return CommandResult(reports.check_text(document), document, _DECISION_EXITS[status])
 
 
+def candidate(args: Namespace) -> CommandResult:
+    from .adapters.builder import BuildError
+    from .adapters.installer import InstallError
+    from .evidence.candidate import create_candidate
+    from .evidence.canonical import EvidenceError
+    from .paths import UnsafePathError
+
+    try:
+        sealed = create_candidate(args.repo, args.plan, args.plan_digest, args.output, args.wheelhouse,
+                                  repository=args.repository, interpreters=tuple(args.python))
+    except (FileExistsError, UnsafePathError) as error:
+        raise PkgFlightError(ErrorCode.POLICY_BLOCKED, "Candidate output requires a fresh safe directory.") from error
+    except BuildError as error:
+        raise PkgFlightError(ErrorCode.BUILD_FAILED, str(error)) from error
+    except InstallError as error:
+        raise PkgFlightError(ErrorCode.EXECUTION_FAILED, str(error)) from error
+    except EvidenceError as error:
+        raise PkgFlightError(ErrorCode.POLICY_BLOCKED, str(error)) from error
+    except OSError as error:
+        raise PkgFlightError(ErrorCode.EXECUTION_FAILED, "Candidate inputs or output could not be read safely.") from error
+    return CommandResult(f"Sealed {sealed.candidate_id}", sealed.to_dict())
+
+
 def _static_inspection(args: Namespace, *, load_config: bool) -> CommandResult:
     from .inventory import inspect_project as observe_project
     from .paths import UnsafePathError, open_regular, validate_paths

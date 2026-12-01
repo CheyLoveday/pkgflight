@@ -4,6 +4,7 @@ from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
 import os
 from pathlib import Path
+import shutil
 import stat
 from typing import BinaryIO
 from uuid import uuid4
@@ -195,4 +196,24 @@ def publish_new_output(output: Path, source_root: Path, files: Mapping[str, byte
                 os.close(directory)
         except BaseException:
             os.rmdir(target.name, dir_fd=parent)
+            raise
+
+
+def publish_new_bundle(output: Path, source_root: Path, files: Mapping[str, bytes], manifest: bytes) -> None:
+    """Claim a fresh bundle directory and publish its manifest as the final atomic write."""
+    grouped: dict[str, dict[str, bytes]] = {}
+    for relative in validate_paths(files):
+        parts = relative_parts(relative)
+        if len(parts) != 2 or parts[0] not in {"artifacts", "receipts"}:
+            raise UnsafePathError("invalid bundle member")
+        folder, filename = parts
+        grouped.setdefault(folder, {})[filename] = files[relative]
+    with _new_output_parent(output, source_root) as (target, parent):
+        os.mkdir(target.name, 0o700, dir_fd=parent)
+        try:
+            for folder, members in grouped.items():
+                publish_new_output(target / folder, source_root, members)
+            write_output(target / "candidate.json", source_root, manifest)
+        except BaseException:
+            shutil.rmtree(target.name, dir_fd=parent)
             raise

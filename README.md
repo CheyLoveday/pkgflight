@@ -20,6 +20,16 @@ pkgflight check --repo path/to/project --plan pkgflight-plan.json \
   --plan-digest "$reviewed_plan_digest" --output pkgflight-check --format json
 ```
 
+Install `pkgflight[candidate]` to run the pinned build frontend. Seal a candidate with the reviewed plan, a trusted local wheelhouse, and a fresh destination.
+
+```sh
+pkgflight candidate --repo . --plan pkgflight-plan.json \
+  --plan-digest "$reviewed_plan_digest" --wheelhouse /physical/path/to/wheels \
+  --output pkgflight-candidate --format json
+```
+
+The candidate uses the current interpreter by default. For a policy with multiple Python versions, repeat `--python /path/to/python` for every declared cell. Supply `--repository` if the local Git origin is unavailable or is not a credential-free HTTPS locator.
+
 `check` runs approved argv in a fresh copy of the reviewed Git commit for each command. It uses the caller's installed tool environment and writes `check.json` with source-phase evidence. Run only code you trust. The local runner bounds processes and output while relying on the host for filesystem and network isolation.
 
 ## Start here
