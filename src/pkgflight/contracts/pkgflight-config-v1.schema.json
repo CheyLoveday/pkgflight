@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pkgflight.example.invalid/contracts/pkgflight-config-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project",
+    "policy",
+    "checks",
+    "artifacts",
+    "release"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "pkgflight-config/v1"
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "distribution",
+        "import_targets",
+        "supported_python"
+      ],
+      "properties": {
+        "distribution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "import_targets": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "supported_python": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^3\\.(11|12|13)$"
+          }
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "extra_required_gates",
+        "warnings_as_errors"
+      ],
+      "properties": {
+        "profile": {
+          "enum": [
+            "pure-python",
+            "inspection-only"
+          ]
+        },
+        "extra_required_gates": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^G[0-9]{2}$"
+          }
+        },
+        "warnings_as_errors": {
+          "type": "boolean"
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commands"
+      ],
+      "properties": {
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "argv",
+              "timeout_seconds",
+              "required"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{1,49}$"
+              },
+              "argv": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "timeout_seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3600
+              },
+              "required": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_files",
+        "forbidden_globs",
+        "max_archive_bytes",
+        "max_expanded_bytes",
+        "max_members"
+      ],
+      "properties": {
+        "required_files": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/|[A-Za-z]:|.*(?:^|/)\\.\\.(?:/|$))[a-zA-Z0-9_./+@-]+$"
+          }
+        },
+        "forbidden_globs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "max_archive_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1073741824
+        },
+        "max_expanded_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 2147483648
+        },
+        "max_members": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200000
+        }
+      }
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tag_template",
+        "test_index",
+        "production_index",
+        "require_human_approval"
+      ],
+      "properties": {
+        "tag_template": {
+          "const": "v{version}"
+        },
+        "test_index": {
+          "const": "testpypi"
+        },
+        "production_index": {
+          "const": "pypi"
+        },
+        "require_human_approval": {
+          "const": true
+        }
+      }
+    }
+  }
+}

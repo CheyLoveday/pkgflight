@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "LicenseRef-Proprietary"
 license-files = ["LICENSE"]
-dependencies = ["packaging>=25.0"]
+dependencies = ["packaging>=25.0", "jsonschema>=4.26,<5", "referencing>=0.37,<1"]
 
 [project.optional-dependencies]
 templates = ["copier>=9.19.1,<10"]
@@ -24,3 +24,6 @@ include-package-data = false
 [tool.setuptools.packages.find]
 where = ["src"]
 namespaces = false
+
+[tool.setuptools.package-data]
+pkgflight = ["contracts/*.json"]

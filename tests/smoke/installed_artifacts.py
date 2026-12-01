@@ -25,11 +25,28 @@ assert importlib.util.find_spec("copier") is None
 assert importlib.util.find_spec("pytest") is None
 assert importlib.util.find_spec("build") is None
 assert importlib.util.find_spec("packaging") is not None
-assert not {"copier", "packaging", "build", "twine"} & sys.modules.keys()
+assert not {"copier", "packaging", "build", "twine", "jsonschema"} & sys.modules.keys()
+"""
+
+POLICY_CHECK = """
+from pathlib import Path
+import sys
+
+from pkgflight.config import load_policy
+from pkgflight.types import ErrorCode, PkgFlightError
+
+example = Path(sys.argv[1]).read_bytes()
+assert load_policy(example).to_dict()["project"]["distribution"] == "examplepkg"
+try:
+    load_policy(example + b"\\nallow_publish = true\\n")
+except PkgFlightError as exc:
+    assert exc.code is ErrorCode.CONFIG_INVALID
+else:
+    raise AssertionError("installed validator accepted automatic publication")
 """
 
 
-def check_install(artifact: Path, wheelhouse: Path, work: Path, version: str) -> None:
+def check_install(artifact: Path, wheelhouse: Path, work: Path, version: str, example: Path) -> None:
     environment = work / "venv"
     venv.EnvBuilder(with_pip=True).create(environment)
     bin_directory = environment / ("Scripts" if os.name == "nt" else "bin")
@@ -46,6 +63,8 @@ def check_install(artifact: Path, wheelhouse: Path, work: Path, version: str) ->
         cwd=work, env=env, check=True, timeout=120,
     )
     subprocess.run([python, "-I", "-c", METADATA_CHECK, version], cwd=work, env=env,
+                   check=True, timeout=30)
+    subprocess.run([python, "-I", "-c", POLICY_CHECK, str(example)], cwd=work, env=env,
                    check=True, timeout=30)
 
     for command in ([console, "--version"], [python, "-I", "-m", "pkgflight", "--version"]):
@@ -73,11 +92,12 @@ def main() -> None:
     wheelhouse = args.wheelhouse.resolve()
     root = Path(__file__).resolve().parents[2]
     version = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
+    example = root / "docs/design/PkgFlight_Dev_Bundle_20261104/examples/pkgflight.toml"
     wheel, = dist.glob("*.whl")
     sdist, = dist.glob("*.tar.gz")
     for artifact in (wheel, sdist):
         with TemporaryDirectory(prefix="pkgflight-install-") as directory:
-            check_install(artifact, wheelhouse, Path(directory), version)
+            check_install(artifact, wheelhouse, Path(directory), version, example)
 
 
 if __name__ == "__main__":
