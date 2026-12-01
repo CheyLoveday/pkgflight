@@ -1,0 +1,49 @@
+name: Development checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11.13", "3.12.3", "3.13.13"]
+    env:
+      PIP_CONFIG_FILE: /dev/null
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Obtain and install hash-pinned wheels
+        run: |
+          python -m pip download --index-url https://pypi.org/simple --only-binary=:all: \
+            --require-hashes -r tests/requirements-ci.txt --dest "$RUNNER_TEMP/wheels"
+          python -m pip install --no-index --find-links "$RUNNER_TEMP/wheels" \
+            --require-hashes -r tests/requirements-ci.txt
+          python --version
+          python -m pip list
+      - name: Run source tests and independent goldens
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests
+      - name: Build and test installed packages offline
+        env:
+          PIP_NO_INDEX: "1"
+        run: |
+          export PIP_FIND_LINKS="$RUNNER_TEMP/wheels"
+          python -m build --outdir "$RUNNER_TEMP/dist"
+          python tests/smoke/installed_artifacts.py "$RUNNER_TEMP/dist" "$RUNNER_TEMP/wheels"
+          python tests/smoke/build_fixtures.py

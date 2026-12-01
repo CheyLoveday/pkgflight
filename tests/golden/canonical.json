@@ -1,0 +1,5 @@
+{
+  "input": {"z": 3, "a": ["café", true, null]},
+  "canonical_utf8": "{\"a\":[\"café\",true,null],\"z\":3}",
+  "sha256": "f2ccc92c3883000b12bae2c24628341ce6c3891e7b71e6804d3d017fce7b015f"
+}

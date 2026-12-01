@@ -1,0 +1,8 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "broken-fixture"
+version = "latest"
+requires-python = ">=3.11"

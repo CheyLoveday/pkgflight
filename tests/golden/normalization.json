@@ -1,0 +1,15 @@
+{
+  "accepted_paths": ["src/Example/__init__.py", "docs/café.md", "README.md"],
+  "refused_paths": {
+    "dot_alias": "src/./example.py",
+    "parent_traversal": "src/../outside.py",
+    "drive_prefix": "C:example.py",
+    "empty_component": "src//example.py"
+  },
+  "versions": {
+    "v1.0RC1": "1.0rc1",
+    "1.0-3": "1.0.post3",
+    "1!2.0+ABC-5": "1!2.0+abc.5"
+  },
+  "seed": 4217
+}

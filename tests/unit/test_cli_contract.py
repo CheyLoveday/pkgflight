@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 
@@ -36,7 +37,12 @@ def test_cli_help_snapshot(monkeypatch, capsys):
         cli.main(["--help"])
     assert stopped.value.code == 0
     output = capsys.readouterr()
-    assert output.out == HELP
+    def normalize(text):
+        # argparse 3.13 changed spacing and whether the longest name gets its own line.
+        unwrapped = re.sub(r"\n {10,}(\S)", r" \1", text)
+        return [" ".join(line.split()) for line in unwrapped.splitlines()]
+
+    assert normalize(output.out) == normalize(HELP)
     assert output.err == ""
 
 
