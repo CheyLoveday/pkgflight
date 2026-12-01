@@ -1,0 +1,11 @@
+{
+  "schema_version": "pkgflight-publication/v1",
+  "event_id": "example-event-only",
+  "candidate_id": "sha256:44636f35b660f347bb015aaca3c4838b810c23c0cc5a48323c6a2da5a49fbec3",
+  "index": "testpypi",
+  "observation": "incomplete",
+  "observed_at": "2026-11-04T00:00:00Z",
+  "workflow_run_id": "example-not-real",
+  "artifacts": [],
+  "approval_reference": null
+}

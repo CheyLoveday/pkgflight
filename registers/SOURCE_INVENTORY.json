@@ -1,0 +1,856 @@
+{
+  "schema_note": "PF-W00-T01 reconnaissance inventory; factual observation record, not a product qualification or release sign-off.",
+  "task_id": "PF-W00-T01",
+  "wave": "W00",
+  "milestone": "M0",
+  "collected_utc": "2026-12-01T17:02:46Z",
+  "toolchain": {
+    "python": "Python 3.12.3",
+    "git": "git version 2.47.1",
+    "curl": "curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0",
+    "jq": "jq-1.7.1-apple",
+    "gh": "gh CLI (authenticated outside sandbox via keyring as CheyLoveday; version not printed separately)"
+  },
+  "skills_applied": [
+    {
+      "plugin": "odskills",
+      "plugin_version": "0.1.0-experimental.hc3681b0472f8",
+      "skill_id": "plan-development-work",
+      "source_path": "/Users/chey/.gemini/config/plugins/odskills/skills/plan-development-work/SKILL.md",
+      "role": "Task scoping, dependency check, and checkpoint structure"
+    },
+    {
+      "plugin": "odskills",
+      "plugin_version": "0.1.0-experimental.hc3681b0472f8",
+      "skill_id": "review-code-change",
+      "source_path": "/Users/chey/.gemini/config/plugins/odskills/skills/review-code-change/SKILL.md",
+      "role": "Separate read-only second-pass review of W00-T01 deliverables"
+    }
+  ],
+  "source_authority": {
+    "status": "unknown",
+    "recovered_source_repo": null,
+    "reason": "No prior PkgFlight, PkgFactory, or Overdog-Package-Factory repository was found across /Users/chey/Coding_Projects or 101 accessible GitHub repositories; ~/Documents, ~/Downloads, other GitHub accounts or Git hosts, and deleted or renamed repositories remain unobserved."
+  },
+  "workspace_intake": {
+    "path": "/Users/chey/Coding_Projects/PkgFlight",
+    "git": {
+      "initialized": true,
+      "branch": "main",
+      "unborn_head": true,
+      "commit_sha": null,
+      "remotes": [],
+      "tags": [],
+      "git_status_exit_code": 0,
+      "git_log_exit_code": 128,
+      "status_note": "git status -sb exited 0 (## No commits yet on main); git branch -a, git tag -l, and git remote -v exited 0 (all empty); git show-ref exited 1 (0 refs); git log exited 128 (fatal: your current branch main does not have any commits yet)."
+    },
+    "product_source_present": false,
+    "existing_cli_docs_tests_workflows": {
+      "cli_or_src": [],
+      "pyproject_or_packaging": [],
+      "tests": [],
+      "ci_workflows": [],
+      "intake_docs_only": [
+        "README.md",
+        "IMPLEMENTATION_PLAN.md",
+        "IMPLEMENTATION_HANDOVER.md",
+        "PkgFlight_Dev_Bundle_20261104.zip",
+        "docs/design/PkgFlight_Dev_Bundle_20261104/"
+      ]
+    },
+    "bundle_validation": {
+      "command": "python3 docs/design/PkgFlight_Dev_Bundle_20261104/tools/validate_bundle.py",
+      "exit_code": 0,
+      "summary": "OK: 11 waves, 47 tasks, 16 gates, 4 schema files, 113 local links, 91 hashed files",
+      "schema_validation": "complete"
+    },
+    "file_manifest": {
+      "excluded_prefixes": [
+        ".git/",
+        "registers/"
+      ],
+      "file_count": 96,
+      "total_bytes": 589389,
+      "files": [
+        {
+          "path": "IMPLEMENTATION_HANDOVER.md",
+          "size_bytes": 7401,
+          "sha256": "a294054d98f8c82155d426dcc6bc536e44b2fbeac0d71f65a2063adb76d3683d"
+        },
+        {
+          "path": "IMPLEMENTATION_PLAN.md",
+          "size_bytes": 11522,
+          "sha256": "d4d8194afdf71f255813d4dcaf77d4be6a5bee160afea60c1633f1e2f8e69279"
+        },
+        {
+          "path": "PkgFlight_Dev_Bundle_20261104.zip",
+          "size_bytes": 183373,
+          "sha256": "124d7613fdf9ab35a2d554c2fb22a2c7a65ea62093bb8d615afd098a8153bf1b"
+        },
+        {
+          "path": "README.md",
+          "size_bytes": 1720,
+          "sha256": "3525264c0819b163bf73f481c2a286ca04e6e8627c1f0e1440af161a4b02fc9e"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/ACCEPTANCE_TRACEABILITY.csv",
+          "size_bytes": 1604,
+          "sha256": "961f77f06e70bcf9900f508f9e9406839514ec7a326966c8d3928cdc4e56178a"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/ACCEPTANCE_TRACEABILITY.md",
+          "size_bytes": 2746,
+          "sha256": "bb16c6540f5aae7532f0353eb997ccd7e33167791ce5e8f7c76d8440827d73c1"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/EXECUTION_MATRIX.csv",
+          "size_bytes": 7170,
+          "sha256": "5f387ac2279626c53da5b25f983f68bb0788aeb6157f94223704be97128e5ecf"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/PKGFLIGHT_CONSOLIDATED_V1_DESIGN.md",
+          "size_bytes": 53508,
+          "sha256": "4b28aa4e2a418fece9d865767818648e4ce8efaaae43fe802b40fd9f8db2a75f"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/README.md",
+          "size_bytes": 5542,
+          "sha256": "774651f4f2a43ccc3ec182d82e991d54c3f02c11c142e69f423e84d29e4d170b"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/TASK_INDEX.md",
+          "size_bytes": 7864,
+          "sha256": "620bd8791d0a4e719454c58fa013cde17355e935ed5d72db8b95ceabb856554f"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/WAVES.md",
+          "size_bytes": 4327,
+          "sha256": "59b7dc7960e99e9bae7664af77ed954126ee70e8dc31a1619ba1bfaf81cfecaf"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/agents/IMPLEMENTATION_HANDOFF.md",
+          "size_bytes": 4964,
+          "sha256": "a6e97e506a8c7deb243d6913ee81ba00cb89705ce818c3fa222a6ed56f86508f"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/bundle_manifest.json",
+          "size_bytes": 17188,
+          "sha256": "2c5b8e0fa92cba2a20df67e51844d778ceaeb79b50858bc01f309b2a888ce748"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/contracts/candidate-v1.schema.json",
+          "size_bytes": 5320,
+          "sha256": "0de635e4335f0c20079bdb952cce0ba031a0938c4edd1e654e765fe4d9ca1749"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/contracts/gate-result-v1.schema.json",
+          "size_bytes": 1222,
+          "sha256": "c4aafda279558d9f73bbe7b92502a9ce4279acbd7c77ac026bf09709fddc5492"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/contracts/pkgflight-config-v1.schema.json",
+          "size_bytes": 4500,
+          "sha256": "55c75f82a1dd10048a363f6e24a8ed74dd18f21d1fb625e5678ca591f73caa03"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/contracts/publication-v1.schema.json",
+          "size_bytes": 1814,
+          "sha256": "c95f040e70b0946797cb93583de53e1717887bf7b873fa332efbab356fb55390"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/examples/CI_RELEASE_WORKFLOW_CONTRACT.md",
+          "size_bytes": 2588,
+          "sha256": "5fce9206eac437c9d8a5039b62aa6acba10b593d33216d7c13d33a470de02d5a"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/examples/README.md",
+          "size_bytes": 690,
+          "sha256": "151d32f0edf5def0924deea513ee1f1f835f12fa86fdd68abd578a875ddbf579"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/examples/candidate.example.json",
+          "size_bytes": 8494,
+          "sha256": "78817f24d2e1365af2c706dc830ee668198772e0d5bfe7b0bba5289d9c694846"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/examples/pkgflight.toml",
+          "size_bytes": 904,
+          "sha256": "80df4ad4bf216a7bb062969ef47787a48459df536899b787d3d62a292981eaf1"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/examples/publication.example.json",
+          "size_bytes": 365,
+          "sha256": "15ff727e7b3ca24f45003c0d897fdca33a35a1948680dae6d9e8caf292bccc73"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/gates.csv",
+          "size_bytes": 1373,
+          "sha256": "0da4ecb918fb7d5c63c8b070ca69b7e6f115c012ff39b5d27ff9a196bc750ee5"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/registers/ADOPTION_BASELINE_TEMPLATE.md",
+          "size_bytes": 1166,
+          "sha256": "f14539c22175e2959f7cc1add4fc70f4b56b7929dc4ff67fb398b734c0ea9887"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/registers/BUNDLE_QA.md",
+          "size_bytes": 1464,
+          "sha256": "da4fd55502d36e4249ad94f713022a7369cc35fe9b0db073da47b20d56096857"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/registers/DECISIONS_AND_PROVENANCE.md",
+          "size_bytes": 5356,
+          "sha256": "2eb5f9e6bf7ebea6f62f57f08ef9b3284547b509ad5b15506f54dfd2dca34a5d"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/registers/RELEASE_DECISION_TEMPLATE.md",
+          "size_bytes": 891,
+          "sha256": "381dbf50bf21c559530a4fe1578272a1d6473a66ebafa6acc6f68da42b3ed107"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/registers/RELEASE_SIGNOFF.md",
+          "size_bytes": 3736,
+          "sha256": "35251e834a94ad583a8c4c20470ea09da53dedb0e12d2f4068950cb50075fd5f"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/spec/01_PRODUCT_CONTRACT.md",
+          "size_bytes": 6562,
+          "sha256": "968a371611bfdaca44d08a5577e364c51d8ef3e096728d8a83077bb05e5d7abe"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/spec/02_ARCHITECTURE.md",
+          "size_bytes": 7256,
+          "sha256": "9d6b8835dbf5affe9a42fd99d193ee0ca286f06b790fc58e0513c7bf77407b3c"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/spec/03_CLI_AND_CONFIG.md",
+          "size_bytes": 6852,
+          "sha256": "945649e227b9dd64dcc721ada50a6b5bb977c20269e72e542f9e971732770347"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/spec/04_EVIDENCE_AND_SCHEMAS.md",
+          "size_bytes": 6903,
+          "sha256": "884c60bb2076e60b909590b98b4821feeb37cd5caa7910f26cf02d5e3af4697b"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/spec/05_GATES_AND_POLICY.md",
+          "size_bytes": 5391,
+          "sha256": "f0b26e38f28e75be8ffd35c72bba4494a7a3648f301416ead7f011cbf20d00d9"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/spec/06_SECURITY_AND_RELEASE.md",
+          "size_bytes": 7871,
+          "sha256": "bbe96576753d9ae06c7de6db67b59f0e17697c3f2181f1fe93732a3bd6adef43"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/spec/07_TEST_AND_ASSURANCE.md",
+          "size_bytes": 6158,
+          "sha256": "4e5aed68d3aa12e40dda8d14c7ae84f472bbebe2831221a9d897cfe7cbf77dda"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/spec/08_ADOPTION_AND_OPERATIONS.md",
+          "size_bytes": 5473,
+          "sha256": "188a23a9ef0a1ef3350231fabc8534c9709b6b9aa60c7e094aeebc8ad3d1495a"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/task_index.json",
+          "size_bytes": 19332,
+          "sha256": "d5089c8adfa0c41a88f3c37c5e10aaa4250a1d8e2e38b2e401129cfe992e8bee"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W00_recovery_and_authority_freeze/PF-W00-T01.md",
+          "size_bytes": 3304,
+          "sha256": "44759cca53513b117caf3131b059b230434411b2ec88104bad50146b87ffa034"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W00_recovery_and_authority_freeze/PF-W00-T02.md",
+          "size_bytes": 3071,
+          "sha256": "c78293a80624c81d734fdf6034fdb7001db4e35c5fcdcb5bf56c972af9db74d2"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W00_recovery_and_authority_freeze/PF-W00-T03.md",
+          "size_bytes": 2989,
+          "sha256": "4527fcde58a148661cdd668b85f858569669e2b27861c0385ccf6577e97a32fd"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W00_recovery_and_authority_freeze/README.md",
+          "size_bytes": 1639,
+          "sha256": "002819ff4f2d0fb714291c7d54e950bd94a902d8880460306ae0e09d4df0d324"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W01_core_foundation_and_interfaces/PF-W01-T01.md",
+          "size_bytes": 3191,
+          "sha256": "082271d51d93b1b03bad30ba5c1c15300c5d7001f35227af07a4b3ef0d03c9ce"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W01_core_foundation_and_interfaces/PF-W01-T02.md",
+          "size_bytes": 3065,
+          "sha256": "c19a5df476707fa662244228798c63b44801288804c819672adad6bcaa9bc868"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W01_core_foundation_and_interfaces/PF-W01-T03.md",
+          "size_bytes": 3030,
+          "sha256": "ddd482c060cb2bad6b71b3dae690d3cdcd9a3e2a3c923397074390af77ca8574"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W01_core_foundation_and_interfaces/PF-W01-T04.md",
+          "size_bytes": 3072,
+          "sha256": "f9e4a9b1a6a0d95e2afeab82d6268222c22a80398fe86e706d7a90d1aa7e5930"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W01_core_foundation_and_interfaces/README.md",
+          "size_bytes": 1735,
+          "sha256": "4b59dd7005f5f65be423d7db55cabd7e0a0daf0146164ae2581317090e0ee388"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W02_static_inspection_and_configuration/PF-W02-T01.md",
+          "size_bytes": 3055,
+          "sha256": "db7f0dbaef37325992fb4896eac03c46b074cdd9dfc6d57848a0af1740ce29fe"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W02_static_inspection_and_configuration/PF-W02-T02.md",
+          "size_bytes": 3030,
+          "sha256": "201f2ffc5e908e9c25483ddcecd4400fa5376a9af9fcc9063197bc495d188443"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W02_static_inspection_and_configuration/PF-W02-T03.md",
+          "size_bytes": 3007,
+          "sha256": "b7d3aecdd61f509aeef07beaf55248f58df44cbf15a9b8074b960683e899c2fc"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W02_static_inspection_and_configuration/PF-W02-T04.md",
+          "size_bytes": 3073,
+          "sha256": "3f9d0188d5d1115131b5eb894212573fd8ee62eb88a1059eb440b5ea269cef1e"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W02_static_inspection_and_configuration/README.md",
+          "size_bytes": 1732,
+          "sha256": "252744a706191b0994d9aec3815ebd5de6bbb60c44fbba126378cd31ac3b5acd"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W03_deterministic_gates_and_reporting/PF-W03-T01.md",
+          "size_bytes": 3056,
+          "sha256": "ac7d284a4e7fd52de3da9133390492c7a5836f9376fec625c4975dd6934b2d10"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W03_deterministic_gates_and_reporting/PF-W03-T02.md",
+          "size_bytes": 3055,
+          "sha256": "2611c93789cb699d9274e499deb8313b8a6ecc16be1892913528b3333b33cec3"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W03_deterministic_gates_and_reporting/PF-W03-T03.md",
+          "size_bytes": 3120,
+          "sha256": "cb7b3f5a7d017c3cc035be5d94af9d3dcd565f2fdc100cc9f132ca9f24d31d3d"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W03_deterministic_gates_and_reporting/PF-W03-T04.md",
+          "size_bytes": 3016,
+          "sha256": "d024cdc0aa0e05e8a2b2790b91a0578bd31dc47f00c94ce3133325618eb4cdf3"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W03_deterministic_gates_and_reporting/PF-W03-T05.md",
+          "size_bytes": 2967,
+          "sha256": "21aa890e3389bbecbe051ee21244f99669a98d1125bd37be78f665083f6e8ee6"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W03_deterministic_gates_and_reporting/README.md",
+          "size_bytes": 1860,
+          "sha256": "9f001a797cf4ce28ace92afcc784000a74a16e6c5624f729ff96637b899ec640"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W04_build_and_installed_artifacts/PF-W04-T01.md",
+          "size_bytes": 3069,
+          "sha256": "72cf31fabda2fea488e20462940da37da65f93e6277c5c77ef9c5317875a1b56"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W04_build_and_installed_artifacts/PF-W04-T02.md",
+          "size_bytes": 3041,
+          "sha256": "871c3697f32c18485b37c3831976e06e3cc2d9e44cd2c98482302cd8db172ab2"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W04_build_and_installed_artifacts/PF-W04-T03.md",
+          "size_bytes": 3035,
+          "sha256": "3f178403716976073fdd4e13bb38dfdee574bf67e77d2cdf54864919143ada35"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W04_build_and_installed_artifacts/PF-W04-T04.md",
+          "size_bytes": 3130,
+          "sha256": "2e1e8cb55eb4bffd5a3832513c701e0fedf40934f85a3730a00df17ba80984cb"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W04_build_and_installed_artifacts/PF-W04-T05.md",
+          "size_bytes": 3008,
+          "sha256": "40bb69d372ec2054e81daf97a6da8252a0d4c382044bf13b84b3cb5425cca1ef"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W04_build_and_installed_artifacts/README.md",
+          "size_bytes": 1864,
+          "sha256": "1b4080124fe317ddec34bdcc59b74398805ce15283732aa6a2e06f4f653bac6c"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T01.md",
+          "size_bytes": 3104,
+          "sha256": "373a0f8dcf0004c31a4e8a1395c4a7e483facf2ce7faeba9db2e32e6ee0e7855"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T02.md",
+          "size_bytes": 3057,
+          "sha256": "bd20433dec38da33e03871ae83a06f93b087120381175f1a65276754f153732a"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T03.md",
+          "size_bytes": 3093,
+          "sha256": "cb226d96f465c83a88bd1cde602b567e491f26531794b439f8864e66dd93ceac"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T04.md",
+          "size_bytes": 3131,
+          "sha256": "ae378313005564a3397a42ff56f9f905f35dcac9d467661b106403550525205d"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W05_sealed_evidence_and_independent_verifier/README.md",
+          "size_bytes": 1750,
+          "sha256": "09ab6fd5c05b2f189b5795a55e2d5bb685e2b3a55faf1b3669f69282257c1dd7"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W06_candidate_lifecycle_and_staging/PF-W06-T01.md",
+          "size_bytes": 3180,
+          "sha256": "08403a57de5ed03b656ca8b5701fc3575125c301b3462c79b1886a954f0d377c"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W06_candidate_lifecycle_and_staging/PF-W06-T02.md",
+          "size_bytes": 3086,
+          "sha256": "a3997f2f9cc1a40c6958dca9786da1ee5c3f21df82072d8545013e6de9ecf60f"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W06_candidate_lifecycle_and_staging/PF-W06-T03.md",
+          "size_bytes": 3055,
+          "sha256": "85bd7c769975310f762f983e8909f74cd3a80e82ac6ab641cecfd501398dbc14"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W06_candidate_lifecycle_and_staging/PF-W06-T04.md",
+          "size_bytes": 3053,
+          "sha256": "1ee01992f3d3cf5f02efa09fed8cdb482fc7f86ed9667df40158a036f96ef666"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W06_candidate_lifecycle_and_staging/README.md",
+          "size_bytes": 1729,
+          "sha256": "80d12c6f62ea599a04809701e6a7aff03ccccf05568507bdb678f1a584a477ed"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W07_protected_ci_publication_authority/PF-W07-T01.md",
+          "size_bytes": 2966,
+          "sha256": "d07a1cb8f7077d797b68821d8b151cf2149b74f22211c9c496d67a284a415a9a"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W07_protected_ci_publication_authority/PF-W07-T02.md",
+          "size_bytes": 3042,
+          "sha256": "bffa580403abbf7419bfeacafc90021801bffeef2894e52e2e803ec703f60b92"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W07_protected_ci_publication_authority/PF-W07-T03.md",
+          "size_bytes": 2985,
+          "sha256": "370fc80df2021f96a7cb980c03c973d1bcb5af1da09690dba00d0fc2b76f3f1e"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W07_protected_ci_publication_authority/PF-W07-T04.md",
+          "size_bytes": 3084,
+          "sha256": "f45e80e77b30903fa7b7bd453f487245b4830816ba9a1151afa2cef0baafa817"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W07_protected_ci_publication_authority/PF-W07-T05.md",
+          "size_bytes": 3040,
+          "sha256": "cb1ebb953efededae18e8f08672452c4e48d5d6648e9670c8ff1830119f6815e"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W07_protected_ci_publication_authority/README.md",
+          "size_bytes": 1888,
+          "sha256": "d8b95b588f6516d6a53005220aca2248c88d22a937690b45049b00b28206ff0d"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W08_templates_and_safe_adoption/PF-W08-T01.md",
+          "size_bytes": 2993,
+          "sha256": "88d476efa84f992f1468dbbb9911fcece39dc699600c2e0c4eae178fd297edac"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W08_templates_and_safe_adoption/PF-W08-T02.md",
+          "size_bytes": 2940,
+          "sha256": "2c8ae250c362445e0e10f0081755d49e606cf7335b7ad6b27dae7448aa08c007"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W08_templates_and_safe_adoption/PF-W08-T03.md",
+          "size_bytes": 3093,
+          "sha256": "c3d05022474a6676c814278f4e6f4477fc671b0a1221eadcf18e815c11e00ae7"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W08_templates_and_safe_adoption/PF-W08-T04.md",
+          "size_bytes": 2992,
+          "sha256": "dcab4ddb40ae9b2945da32e093977657b6e43c7c8399cb5853e9ace049b36210"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W08_templates_and_safe_adoption/PF-W08-T05.md",
+          "size_bytes": 2994,
+          "sha256": "4e7bf43825c57f11a880b9aeb294796cf9e74b57ce6107fd2032b26c41bf1c85"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W08_templates_and_safe_adoption/README.md",
+          "size_bytes": 1806,
+          "sha256": "333a2d9b08915eba567b2e9924117350cd7b3a464cc74596696d1b5b571bc067"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T01.md",
+          "size_bytes": 2958,
+          "sha256": "eaadd5c0e38ad45eb73dac66d0a101c8ed38e00723770d1b679ed1955aad7e7e"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T02.md",
+          "size_bytes": 3003,
+          "sha256": "f9126c3ac7bbc7e3206bc67f0899494c85284624dae98a54f393621ea8d27632"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T03.md",
+          "size_bytes": 3017,
+          "sha256": "80a48353211c8fd9c956cadfa02289b6141a36429b9586251d4c92fc06cac9ef"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T04.md",
+          "size_bytes": 3084,
+          "sha256": "737294de19285635b1cad751a89ac7abd069244eabfcde321db0e54936ba2387"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T05.md",
+          "size_bytes": 3039,
+          "sha256": "c33900b9bd196551ce8fe630fa81e75389ee3fc550c91cfed2e14765be56a605"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W09_two_adopter_pilots_and_sign_off/README.md",
+          "size_bytes": 1872,
+          "sha256": "cc7987af716b38593cabd66a1f1664193458c9b43ac5712f58c74e26f9bc56b2"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W10_self_host_harden_and_release_decision/PF-W10-T01.md",
+          "size_bytes": 3047,
+          "sha256": "0ab92ac058cb9b2c1b24aa38fef3c95661f1d1fba99266bbb88600f361a5919e"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W10_self_host_harden_and_release_decision/PF-W10-T02.md",
+          "size_bytes": 3053,
+          "sha256": "e6d1b8ee5c642ff9aa9d03f6ec4469d8a101e822d6e03e67642d3148760fed19"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W10_self_host_harden_and_release_decision/PF-W10-T03.md",
+          "size_bytes": 3034,
+          "sha256": "50e7ab096e7118f4136d7c39b65f6ef14979e1e0be13fbf4e3ef07bebe8e8a85"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tasks/W10_self_host_harden_and_release_decision/README.md",
+          "size_bytes": 1643,
+          "sha256": "8be18f1915be42caf1cc899eb2f5e20f05b85b00958aa3aa1d5a21c3857aa17a"
+        },
+        {
+          "path": "docs/design/PkgFlight_Dev_Bundle_20261104/tools/validate_bundle.py",
+          "size_bytes": 5754,
+          "sha256": "8311e6364a37915334810d6bb9346cb9d7dffade6161814e9f4e25519327a687"
+        }
+      ]
+    }
+  },
+  "discovery_checks": [
+    {
+      "id": "local-git-state",
+      "method": "local_git_cli",
+      "command": "git status -sb && git remote -v && git log -n 10 --oneline --decorate && git branch -a && git tag -l",
+      "timestamp_utc": "2026-12-01T16:54:52Z",
+      "exit_code": 128,
+      "access_limits": "Local workspace only; chained && short-circuited at git log on unborn HEAD before git branch -a and git tag -l",
+      "observed": "git status -sb reported ## No commits yet on main; git remote -v was empty; git log exited 128 (no commits yet).",
+      "classification": "observed"
+    },
+    {
+      "id": "local-git-refs-follow-up",
+      "method": "local_git_cli",
+      "command": "git branch -a && git tag -l && git remote -v && echo BRANCH_TAG_REMOTE_OK",
+      "timestamp_utc": "2026-12-01T17:06:07Z",
+      "exit_code": 0,
+      "access_limits": "Local workspace only",
+      "observed": "0 local or remote branches, 0 tags, 0 remotes.",
+      "classification": "observed"
+    },
+    {
+      "id": "local-bundle-validator",
+      "method": "python_validator",
+      "command": "python3 docs/design/PkgFlight_Dev_Bundle_20261104/tools/validate_bundle.py",
+      "timestamp_utc": "2026-12-01T16:55:21Z",
+      "exit_code": 0,
+      "access_limits": "Validates static design bundle integrity only; not a product test",
+      "observed": "OK: 11 waves, 47 tasks, 16 gates, 4 schema files, 113 local links, 91 hashed files; JSON schema validation: complete.",
+      "classification": "observed"
+    },
+    {
+      "id": "local-coding-projects-shallow",
+      "method": "local_filesystem_find_depth2",
+      "command": "find /Users/chey/Coding_Projects -maxdepth 2 -iname \"*pkg*\" -o -iname \"*flight*\" -o -iname \"*overdog*\" -o -iname \"*eprocess*\" -o -iname \"*exactci*\"",
+      "timestamp_utc": "2026-12-01T16:55:47Z",
+      "exit_code": 0,
+      "access_limits": "BypassSandbox=true; maxdepth 2 under /Users/chey/Coding_Projects",
+      "observed": "Matched /Users/chey/Coding_Projects/PkgFlight and its ZIP, plus adopter/related paths (/Users/chey/Coding_Projects/Archive/ExactCIs*, /Users/chey/Coding_Projects/copilot-worktrees/ExactCIs, /Users/chey/Coding_Projects/formal_maths/eprocess-notes) and Overdog* projects; no prior PkgFlight checkout.",
+      "classification": "observed"
+    },
+    {
+      "id": "local-coding-projects-deep",
+      "method": "local_filesystem_find_depth4",
+      "command": "find /Users/chey/Coding_Projects -maxdepth 4 -iname \"*pkgflight*\" -o -iname \"*pkgfactory*\" -o -iname \"*package-factory*\" -o -iname \"*canonical_spec*\"",
+      "timestamp_utc": "2026-12-01T16:57:25Z",
+      "exit_code": 0,
+      "access_limits": "BypassSandbox=true; maxdepth 4 under /Users/chey/Coding_Projects",
+      "observed": "Matched only /Users/chey/Coding_Projects/PkgFlight, PkgFlight_Dev_Bundle_20261104.zip, and docs/design/PkgFlight_Dev_Bundle_20261104. No pkgflight_canonical_specification.md or prior PkgFactory/PkgFlight source.",
+      "classification": "observed"
+    },
+    {
+      "id": "local-documents-downloads",
+      "method": "local_filesystem_find_depth3",
+      "command": "find /Users/chey/Documents /Users/chey/Downloads -maxdepth 3 -iname \"*pkgflight*\" -o -iname \"*pkgfactory*\" -o -iname \"*package-factory*\" -o -iname \"*canonical_spec*\"",
+      "timestamp_utc": "2026-12-01T16:59:41Z",
+      "exit_code": 1,
+      "access_limits": "macOS TCC denied directory read (Operation not permitted) even with BypassSandbox=true",
+      "observed": "Permission denied reading /Users/chey/Documents and /Users/chey/Downloads; local presence of prior source or pkgflight_canonical_specification.md in those folders is unknown.",
+      "classification": "unknown"
+    },
+    {
+      "id": "github-auth-status",
+      "method": "gh_cli_auth",
+      "command": "gh auth status",
+      "timestamp_utc": "2026-12-01T16:55:56Z",
+      "exit_code": 0,
+      "access_limits": "Authenticated as CheyLoveday with scopes gist, read:org, repo, workflow",
+      "observed": "Active GitHub account CheyLoveday via keyring.",
+      "classification": "observed"
+    },
+    {
+      "id": "github-graphql-user-repos",
+      "method": "github_graphql_read_1",
+      "command": "gh repo list --limit 200 --json name,nameWithOwner,isPrivate,defaultBranchRef,pushedAt,url,description",
+      "timestamp_utc": "2026-12-01T16:57:04Z",
+      "exit_code": 0,
+      "access_limits": "Scoped to repositories visible under CheyLoveday (limit 200; 97 returned)",
+      "observed": "97 repositories returned (including private repos such as ExactCIs, odskills, cv-application-pipeline); 0 matches for pkgflight, pkgfactory, or overdog-package-factory.",
+      "classification": "observed"
+    },
+    {
+      "id": "github-org-list-and-repos",
+      "method": "github_graphql_org_read",
+      "command": "gh org list && gh repo list overdog-ai-ltd --limit 200 --json name,nameWithOwner,isPrivate,defaultBranchRef,pushedAt,url,description",
+      "timestamp_utc": "2026-12-01T16:58:16Z",
+      "exit_code": 0,
+      "access_limits": "Scoped to orgs visible to CheyLoveday",
+      "observed": "1 org (overdog-ai-ltd) with 3 private repos (E364_RESULTS_LEDGER, sprout, ASA); 0 PkgFlight matches.",
+      "classification": "observed"
+    },
+    {
+      "id": "github-rest-all-accessible-repos",
+      "method": "github_rest_read_2",
+      "command": "gh api \"user/repos?per_page=100&affiliation=owner,collaborator,organization_member\" --paginate --jq '.[].full_name'",
+      "timestamp_utc": "2026-12-01T16:58:48Z",
+      "exit_code": 0,
+      "access_limits": "Scoped to owner, collaborator, and organization_member repos for CheyLoveday (101 returned)",
+      "observed": "101 accessible repositories (97 CheyLoveday/*, 3 overdog-ai-ltd/*, 1 iwade01/LOH_test); corroborates GraphQL read with 0 matches for pkgflight, pkgfactory, or overdog-package-factory.",
+      "classification": "observed"
+    },
+    {
+      "id": "github-search-repos-and-code",
+      "method": "github_search_api",
+      "command": "gh search repos pkgflight && gh search code pkgflight --owner CheyLoveday --json repository,path --limit 100 && gh search code pkgflight_canonical_specification --owner CheyLoveday",
+      "timestamp_utc": "2026-12-01T17:00:14Z",
+      "exit_code": 0,
+      "access_limits": "Public repo search + code search scoped to owner CheyLoveday",
+      "observed": "gh search repos pkgflight: 0 repositories. gh search code pkgflight --owner CheyLoveday: 71 results, all inside private CheyLoveday/cv-application-pipeline (CV prose and an evidence report noting pkgflight publication was not independently audited). gh search code pkgflight_canonical_specification: 0 results.",
+      "classification": "observed"
+    },
+    {
+      "id": "pypi-pkgflight-json",
+      "method": "pypi_warehouse_json_read_1",
+      "command": "curl -sS -i https://pypi.org/pypi/pkgflight/json",
+      "timestamp_utc": "2026-12-01T16:56:25Z",
+      "exit_code": 0,
+      "access_limits": "Public PyPI JSON API; HTTP 404 does not distinguish never-published from deleted or private-index history",
+      "observed": "HTTP/2 404 {\"message\": \"Not Found\"}.",
+      "classification": "observed"
+    },
+    {
+      "id": "pypi-pkgflight-simple",
+      "method": "pypi_pep691_simple_read_2",
+      "command": "curl -sS -i -H \"Accept: application/vnd.pypi.simple.v1+json\" https://pypi.org/simple/pkgflight/",
+      "timestamp_utc": "2026-12-01T16:57:45Z",
+      "exit_code": 0,
+      "access_limits": "Public PyPI PEP 691 Simple API; corroborates JSON API",
+      "observed": "HTTP/2 404 (404 Not Found).",
+      "classification": "observed"
+    },
+    {
+      "id": "testpypi-pkgflight-json",
+      "method": "testpypi_warehouse_json_read_1",
+      "command": "curl -sS -i https://test.pypi.org/pypi/pkgflight/json",
+      "timestamp_utc": "2026-12-01T16:56:34Z",
+      "exit_code": 0,
+      "access_limits": "Public TestPyPI JSON API; HTTP 404 does not establish historical absence",
+      "observed": "HTTP/2 404 {\"message\": \"Not Found\"}.",
+      "classification": "observed"
+    },
+    {
+      "id": "testpypi-pkgflight-simple",
+      "method": "testpypi_pep691_simple_read_2",
+      "command": "curl -sS -i -H \"Accept: application/vnd.pypi.simple.v1+json\" https://test.pypi.org/simple/pkgflight/",
+      "timestamp_utc": "2026-12-01T16:57:49Z",
+      "exit_code": 0,
+      "access_limits": "Public TestPyPI PEP 691 Simple API; corroborates JSON API",
+      "observed": "HTTP/2 404 (404 Not Found).",
+      "classification": "observed"
+    },
+    {
+      "id": "pypi-legacy-names-json",
+      "method": "pypi_warehouse_json",
+      "command": "curl -sS -i https://pypi.org/pypi/pkgfactory/json && curl -sS -i https://pypi.org/pypi/overdog-package-factory/json",
+      "timestamp_utc": "2026-12-01T16:59:14Z",
+      "exit_code": 0,
+      "access_limits": "Public PyPI JSON API",
+      "observed": "Both returned HTTP/2 404 {\"message\": \"Not Found\"}.",
+      "classification": "observed"
+    },
+    {
+      "id": "pypi-adopter-eprocesses-json",
+      "method": "pypi_warehouse_json",
+      "command": "curl -sS -i https://pypi.org/pypi/eprocesses/json",
+      "timestamp_utc": "2026-12-01T16:59:51Z",
+      "exit_code": 0,
+      "access_limits": "Public PyPI JSON API; historical/private status unknown",
+      "observed": "HTTP/2 404 {\"message\": \"Not Found\"}.",
+      "classification": "observed"
+    },
+    {
+      "id": "pypi-adopter-exactcis-json",
+      "method": "pypi_warehouse_json",
+      "command": "curl -sS -i https://pypi.org/pypi/exactcis/json",
+      "timestamp_utc": "2026-12-01T16:59:55Z",
+      "exit_code": 0,
+      "access_limits": "Public PyPI JSON API",
+      "observed": "HTTP/2 200; normalized name exactcis, version 1.1.2, releases 0.1.0, 1.0.0, 1.0.0rc1, 1.0.0rc2, 1.1.0, 1.1.2.",
+      "classification": "observed"
+    }
+  ],
+  "registry_identities": {
+    "pypi_pkgflight": {
+      "queried_name": "pkgflight",
+      "json_api_status": 404,
+      "simple_api_status": 404,
+      "observed_versions": [],
+      "observed_files": [],
+      "historical_status": "unknown",
+      "note": "HTTP 404 on both public PyPI APIs at 2026-12-01T16:57Z; deleted or private-index history cannot be ruled out and stays unknown."
+    },
+    "testpypi_pkgflight": {
+      "queried_name": "pkgflight",
+      "json_api_status": 404,
+      "simple_api_status": 404,
+      "observed_versions": [],
+      "observed_files": [],
+      "historical_status": "unknown",
+      "note": "HTTP 404 on both public TestPyPI APIs at 2026-12-01T16:57Z; prior deleted uploads stay unknown."
+    },
+    "pypi_pkgfactory": {
+      "queried_name": "pkgfactory",
+      "json_api_status": 404,
+      "observed_versions": [],
+      "observed_files": [],
+      "historical_status": "unknown"
+    },
+    "pypi_overdog_package_factory": {
+      "queried_name": "overdog-package-factory",
+      "json_api_status": 404,
+      "observed_versions": [],
+      "observed_files": [],
+      "historical_status": "unknown"
+    },
+    "supplementary_adopters": {
+      "eprocesses": {
+        "pypi_json_api_status": 404,
+        "observed_versions": [],
+        "observed_files": [],
+        "historical_status": "unknown",
+        "github_repo_observed_in_accessible_accounts": false
+      },
+      "exactcis": {
+        "pypi_json_api_status": 200,
+        "normalized_name": "exactcis",
+        "latest_version": "1.1.2",
+        "observed_releases": [
+          "0.1.0",
+          "1.0.0",
+          "1.0.0rc1",
+          "1.0.0rc2",
+          "1.1.0",
+          "1.1.2"
+        ],
+        "latest_release_files": [
+          {
+            "filename": "exactcis-1.1.2-py3-none-any.whl",
+            "packagetype": "bdist_wheel",
+            "sha256": "4520e6362e54c6df73d25f4fc2e16bb01e350202ebc83a3a11c98f65d716c918"
+          },
+          {
+            "filename": "exactcis-1.1.2.tar.gz",
+            "packagetype": "sdist",
+            "sha256": "2aae40107aa411db970021355850c6d03f603020af0e9378fa87233f11f361ac"
+          }
+        ],
+        "github_repos_observed": [
+          "CheyLoveday/ExactCIs",
+          "CheyLoveday/ExactCIs-public"
+        ]
+      }
+    }
+  },
+  "claims_register": {
+    "observed": [
+      "Local workspace /Users/chey/Coding_Projects/PkgFlight contains an initialized .git directory on unborn branch main (0 commits, 0 remotes, 0 tags) and 96 files (4 intake documents/archive + 92 extracted files in docs/design/PkgFlight_Dev_Bundle_20261104/).",
+      "Bundle validator passed on Python 3.12.3 (exit 0) for 11 waves, 47 tasks, 16 gates, 4 schemas, 113 links, 91 hashed files.",
+      "No PkgFlight/PkgFactory/Overdog-Package-Factory repository was found in /Users/chey/Coding_Projects or across 101 GitHub repositories accessible to CheyLoveday.",
+      "Public PyPI and TestPyPI endpoints (JSON API and PEP 691 Simple API) returned HTTP 404 for pkgflight on 2026-12-01T16:56Z-16:57Z.",
+      "Public PyPI hosts exactcis 1.1.2 (exactcis-1.1.2-py3-none-any.whl and exactcis-1.1.2.tar.gz); CheyLoveday/ExactCIs and CheyLoveday/ExactCIs-public exist on GitHub.",
+      "Private repo CheyLoveday/cv-application-pipeline contains 71 code-search hits mentioning pkgflight as a published package in CV text, alongside an evidence-report note that pkgflight publication was not independently audited."
+    ],
+    "historically_stated": [
+      "H01-H08 in docs/design/PkgFlight_Dev_Bundle_20261104/registers/DECISIONS_AND_PROVENANCE.md (24 September 2026 naming, pkgflight.toml, pkgflight_canonical_specification.md, Copier template, adopters eprocesses and ExactCIs, and CV mention of pkgflight publication).",
+      "CV prose in CheyLoveday/cv-application-pipeline stating pkgflight was published."
+    ],
+    "unknown": [
+      "Whether prior PkgFlight source or pkgflight_canonical_specification.md exists in ~/Documents, ~/Downloads (blocked by macOS TCC), another GitHub account/organization, another Git host (e.g., GitLab), or an external archive.",
+      "Whether pkgflight, pkgfactory, overdog-package-factory, or eprocesses were ever previously published and yanked/deleted on PyPI/TestPyPI or published on a private package index.",
+      "Whether a repository named pkgflight or eprocesses was deleted or renamed prior to 2026-12-01."
+    ]
+  },
+  "open_blockers": [
+    {
+      "id": "BLK-W00-01",
+      "summary": "No authoritative PkgFlight source repository or prior commit history recovered.",
+      "impact": "Maintainer must confirm either a recovery location outside the observed paths or approve bootstrapping a clean repository here before W01 product coding."
+    },
+    {
+      "id": "BLK-W00-02",
+      "summary": "macOS TCC denied read access to ~/Documents and ~/Downloads (Operation not permitted).",
+      "impact": "Presence of pkgflight_canonical_specification.md or archived PkgFlight source in those folders remains unknown."
+    },
+    {
+      "id": "BLK-W00-03",
+      "summary": "Local workspace git HEAD is unborn (0 commits, 0 remotes).",
+      "impact": "Deliverables cannot yet be bound to an immutable commit SHA until the maintainer approves the initial commit / repository target."
+    }
+  ],
+  "review_record": {
+    "reviewer_type": "separate-context agent review (not human maintainer sign-off)",
+    "reviewer_conversation_id": "857c7da7-feee-4e12-b828-314c2e4a7809",
+    "skill": "odskills@0.1.0-experimental.hc3681b0472f8:review-code-change",
+    "review_decision": "BLOCKED",
+    "decision_basis": "Factual inventory, unknown scoping, and manifest digests verified; ticket remains BLOCKED on BLK-W00-01/02/03 (unresolved source authority, TCC-blocked user folders, unborn git HEAD preventing committed-SHA DoD)."
+  }
+}

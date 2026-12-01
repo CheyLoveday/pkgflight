@@ -1,0 +1,224 @@
+{
+  "schema_version": "pkgflight-candidate/v1",
+  "candidate_id": "sha256:44636f35b660f347bb015aaca3c4838b810c23c0cc5a48323c6a2da5a49fbec3",
+  "subject": {
+    "source": {
+      "repository": "https://github.com/example/examplepkg",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "clean": true,
+      "tag": "v0.2.0",
+      "source_tree_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "policy": {
+      "config_sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "resolved_sha256": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "profile": "pure-python"
+    },
+    "build": {
+      "python": "3.12.8",
+      "platform": "linux-x86_64",
+      "build_frontend": "build",
+      "build_frontend_version": "1.6.1",
+      "backend": "hatchling",
+      "backend_version": "1.27.0",
+      "invocation": [
+        "python",
+        "-m",
+        "build"
+      ],
+      "environment_sha256": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "distribution": {
+      "name": "examplepkg",
+      "version": "0.2.0",
+      "requires_python": ">=3.11"
+    },
+    "artifacts": [
+      {
+        "role": "sdist",
+        "path": "artifacts/examplepkg-0.2.0.tar.gz",
+        "filename": "examplepkg-0.2.0.tar.gz",
+        "sha256": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "size_bytes": 1000
+      },
+      {
+        "role": "wheel",
+        "path": "artifacts/examplepkg-0.2.0-py3-none-any.whl",
+        "filename": "examplepkg-0.2.0-py3-none-any.whl",
+        "sha256": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "size_bytes": 2000
+      }
+    ],
+    "gates": [
+      {
+        "schema_version": "pkgflight-gate/v1",
+        "gate_id": "G00",
+        "rule_revision": "1",
+        "subject_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pass",
+        "required": true,
+        "evidence_sha256": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "reason_code": "OK",
+        "summary": "Synthetic structural example; not validated against real artifacts"
+      },
+      {
+        "schema_version": "pkgflight-gate/v1",
+        "gate_id": "G01",
+        "rule_revision": "1",
+        "subject_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pass",
+        "required": true,
+        "evidence_sha256": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "reason_code": "OK",
+        "summary": "Synthetic structural example; not validated against real artifacts"
+      },
+      {
+        "schema_version": "pkgflight-gate/v1",
+        "gate_id": "G02",
+        "rule_revision": "1",
+        "subject_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pass",
+        "required": true,
+        "evidence_sha256": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "reason_code": "OK",
+        "summary": "Synthetic structural example; not validated against real artifacts"
+      },
+      {
+        "schema_version": "pkgflight-gate/v1",
+        "gate_id": "G03",
+        "rule_revision": "1",
+        "subject_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pass",
+        "required": true,
+        "evidence_sha256": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "reason_code": "OK",
+        "summary": "Synthetic structural example; not validated against real artifacts"
+      },
+      {
+        "schema_version": "pkgflight-gate/v1",
+        "gate_id": "G04",
+        "rule_revision": "1",
+        "subject_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pass",
+        "required": true,
+        "evidence_sha256": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "reason_code": "OK",
+        "summary": "Synthetic structural example; not validated against real artifacts"
+      },
+      {
+        "schema_version": "pkgflight-gate/v1",
+        "gate_id": "G05",
+        "rule_revision": "1",
+        "subject_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pass",
+        "required": true,
+        "evidence_sha256": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "reason_code": "OK",
+        "summary": "Synthetic structural example; not validated against real artifacts"
+      },
+      {
+        "schema_version": "pkgflight-gate/v1",
+        "gate_id": "G06",
+        "rule_revision": "1",
+        "subject_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pass",
+        "required": true,
+        "evidence_sha256": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "reason_code": "OK",
+        "summary": "Synthetic structural example; not validated against real artifacts"
+      },
+      {
+        "schema_version": "pkgflight-gate/v1",
+        "gate_id": "G07",
+        "rule_revision": "1",
+        "subject_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pass",
+        "required": true,
+        "evidence_sha256": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "reason_code": "OK",
+        "summary": "Synthetic structural example; not validated against real artifacts"
+      },
+      {
+        "schema_version": "pkgflight-gate/v1",
+        "gate_id": "G08",
+        "rule_revision": "1",
+        "subject_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pass",
+        "required": true,
+        "evidence_sha256": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "reason_code": "OK",
+        "summary": "Synthetic structural example; not validated against real artifacts"
+      },
+      {
+        "schema_version": "pkgflight-gate/v1",
+        "gate_id": "G09",
+        "rule_revision": "1",
+        "subject_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pass",
+        "required": true,
+        "evidence_sha256": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "reason_code": "OK",
+        "summary": "Synthetic structural example; not validated against real artifacts"
+      },
+      {
+        "schema_version": "pkgflight-gate/v1",
+        "gate_id": "G10",
+        "rule_revision": "1",
+        "subject_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pass",
+        "required": true,
+        "evidence_sha256": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "reason_code": "OK",
+        "summary": "Synthetic structural example; not validated against real artifacts"
+      },
+      {
+        "schema_version": "pkgflight-gate/v1",
+        "gate_id": "G11",
+        "rule_revision": "1",
+        "subject_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pass",
+        "required": true,
+        "evidence_sha256": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "reason_code": "OK",
+        "summary": "Synthetic structural example; not validated against real artifacts"
+      },
+      {
+        "schema_version": "pkgflight-gate/v1",
+        "gate_id": "G12",
+        "rule_revision": "1",
+        "subject_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pass",
+        "required": true,
+        "evidence_sha256": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "reason_code": "OK",
+        "summary": "Synthetic structural example; not validated against real artifacts"
+      }
+    ]
+  }
+}

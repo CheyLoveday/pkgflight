@@ -1,0 +1,48 @@
+task_id,wave,milestone,title,depends_on,size,status,task_file
+PF-W00-T01,W00,M0,Locate and freeze actual PkgFlight authority,,S,not-started,tasks/W00_recovery_and_authority_freeze/PF-W00-T01.md
+PF-W00-T02,W00,M0,Reconcile original specification against baseline,PF-W00-T01,S,not-started,tasks/W00_recovery_and_authority_freeze/PF-W00-T02.md
+PF-W00-T03,W00,M0,"Freeze release authority, scopes and implementation contract",PF-W00-T02,S,not-started,tasks/W00_recovery_and_authority_freeze/PF-W00-T03.md
+PF-W01-T01,W01,M1,Build minimal installable product skeleton,PF-W00-T03,S,not-started,tasks/W01_core_foundation_and_interfaces/PF-W01-T01.md
+PF-W01-T02,W01,M1,Implement immutable domain types and errors,PF-W01-T01,S,not-started,tasks/W01_core_foundation_and_interfaces/PF-W01-T02.md
+PF-W01-T03,W01,M1,Implement thin CLI router and stable exit codes,PF-W01-T02,S,not-started,tasks/W01_core_foundation_and_interfaces/PF-W01-T03.md
+PF-W01-T04,W01,M1,"Establish CI, fixtures and independent goldens",PF-W01-T03,S,not-started,tasks/W01_core_foundation_and_interfaces/PF-W01-T04.md
+PF-W02-T01,W02,M1,Safe pyproject and Git source inventory,PF-W01-T02,S,not-started,tasks/W02_static_inspection_and_configuration/PF-W02-T01.md
+PF-W02-T02,W02,M1,Secure path and archive-path normalization,PF-W01-T02,S,not-started,tasks/W02_static_inspection_and_configuration/PF-W02-T02.md
+PF-W02-T03,W02,M1,Closed TOML policy parser and default minima,PF-W01-T02,S,not-started,tasks/W02_static_inspection_and_configuration/PF-W02-T03.md
+PF-W02-T04,W02,M1,Static inspect and doctor reports,PF-W02-T01;PF-W02-T02;PF-W02-T03;PF-W01-T03,S,not-started,tasks/W02_static_inspection_and_configuration/PF-W02-T04.md
+PF-W03-T01,W03,M1,Deterministic gate registry and reducer,PF-W02-T03;PF-W01-T02,S,not-started,tasks/W03_deterministic_gates_and_reporting/PF-W03-T01.md
+PF-W03-T02,W03,M1,Source gates G01–G03 and version/tag consistency,PF-W03-T01;PF-W02-T01,S,not-started,tasks/W03_deterministic_gates_and_reporting/PF-W03-T02.md
+PF-W03-T03,W03,M1,Approved subprocess runner for G04,PF-W03-T01;PF-W01-T03,S,not-started,tasks/W03_deterministic_gates_and_reporting/PF-W03-T03.md
+PF-W03-T04,W03,M1,Policy profiles and gate command dependencies,PF-W03-T01;PF-W03-T03,S,not-started,tasks/W03_deterministic_gates_and_reporting/PF-W03-T04.md
+PF-W03-T05,W03,M1,Stable machine-readable run report,PF-W03-T01;PF-W02-T04,S,not-started,tasks/W03_deterministic_gates_and_reporting/PF-W03-T05.md
+PF-W04-T01,W04,M2,Isolated one-time sdist/wheel build,PF-W03-T02;PF-W03-T03;PF-W03-T04,S,not-started,tasks/W04_build_and_installed_artifacts/PF-W04-T01.md
+PF-W04-T02,W04,M2,Archive and path safety verifier G07,PF-W04-T01;PF-W02-T02,S,not-started,tasks/W04_build_and_installed_artifacts/PF-W04-T02.md
+PF-W04-T03,W04,M2,Distribution metadata and version reconciliation,PF-W04-T01;PF-W03-T02,S,not-started,tasks/W04_build_and_installed_artifacts/PF-W04-T03.md
+PF-W04-T04,W04,M2,Clean wheel and sdist installation gates,PF-W04-T02;PF-W04-T03,S,not-started,tasks/W04_build_and_installed_artifacts/PF-W04-T04.md
+PF-W04-T05,W04,M2,Rebuild comparison and environment qualification,PF-W04-T04,S,not-started,tasks/W04_build_and_installed_artifacts/PF-W04-T05.md
+PF-W05-T01,W05,M2,Strict canonical JSON and schema reader,PF-W03-T05;PF-W04-T04,S,not-started,tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T01.md
+PF-W05-T02,W05,M2,Sealed candidate manifest and SHA binding,PF-W05-T01,S,not-started,tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T02.md
+PF-W05-T03,W05,M2,Independent offline verifier with tamper suite,PF-W05-T02,S,not-started,tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T03.md
+PF-W05-T04,W05,M2,Append-only receipts and lifecycle evidence reducer,PF-W05-T03,S,not-started,tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T04.md
+PF-W06-T01,W06,M3,Candidate command and immutable lifecycle checkpoint,PF-W05-T04,S,not-started,tasks/W06_candidate_lifecycle_and_staging/PF-W06-T01.md
+PF-W06-T02,W06,M3,TestPyPI publisher adapter contract and mock,PF-W06-T01,S,not-started,tasks/W06_candidate_lifecycle_and_staging/PF-W06-T02.md
+PF-W06-T03,W06,M3,Staged registry readback and exact digest verification,PF-W06-T02,S,not-started,tasks/W06_candidate_lifecycle_and_staging/PF-W06-T03.md
+PF-W06-T04,W06,M3,Sealed candidate handoff and approval request,PF-W06-T03,S,not-started,tasks/W06_candidate_lifecycle_and_staging/PF-W06-T04.md
+PF-W07-T01,W07,M3,PR/source CI with least-privilege permissions,PF-W03-T05,S,not-started,tasks/W07_protected_ci_publication_authority/PF-W07-T01.md
+PF-W07-T02,W07,M3,Release candidate build workflow and immutable storage,PF-W07-T01;PF-W04-T04;PF-W05-T03,S,not-started,tasks/W07_protected_ci_publication_authority/PF-W07-T02.md
+PF-W07-T03,W07,M3,Separate TestPyPI OIDC workflow,PF-W07-T02;PF-W06-T02,S,not-started,tasks/W07_protected_ci_publication_authority/PF-W07-T03.md
+PF-W07-T04,W07,M3,Protected PyPI production promotion workflow,PF-W07-T03;PF-W06-T04,S,not-started,tasks/W07_protected_ci_publication_authority/PF-W07-T04.md
+PF-W07-T05,W07,M3,PyPI readback reconciliation and publication receipts,PF-W07-T04,S,not-started,tasks/W07_protected_ci_publication_authority/PF-W07-T05.md
+PF-W08-T01,W08,M4,Version-pinned Copier template baseline,PF-W02-T03,S,not-started,tasks/W08_templates_and_safe_adoption/PF-W08-T01.md
+PF-W08-T02,W08,M4,Safe `init` diff/plan with explicit apply,PF-W08-T01,S,not-started,tasks/W08_templates_and_safe_adoption/PF-W08-T02.md
+PF-W08-T03,W08,M4,Non-destructive existing-repo adoption planner,PF-W08-T02;PF-W02-T04,S,not-started,tasks/W08_templates_and_safe_adoption/PF-W08-T03.md
+PF-W08-T04,W08,M4,Template sync and drift reporting,PF-W08-T03,S,not-started,tasks/W08_templates_and_safe_adoption/PF-W08-T04.md
+PF-W08-T05,W08,M4,Template and adoption mutation assurance,PF-W08-T04,S,not-started,tasks/W08_templates_and_safe_adoption/PF-W08-T05.md
+PF-W09-T01,W09,M4,Discover `eprocesses` baseline and change budget,PF-W05-T03;PF-W08-T03,S,not-started,tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T01.md
+PF-W09-T02,W09,M4,Qualify first `eprocesses` candidate,PF-W09-T01;PF-W07-T05,S,not-started,tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T02.md
+PF-W09-T03,W09,M4,Discover ExactCIs current release/export baseline,PF-W09-T02,S,not-started,tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T03.md
+PF-W09-T04,W09,M4,Qualify ExactCIs artifact without changing statistics,PF-W09-T03,S,not-started,tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T04.md
+PF-W09-T05,W09,M4,Independent cross-pilot review and acceptance,PF-W09-T04;PF-W08-T05,S,not-started,tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T05.md
+PF-W10-T01,W10,M5,PkgFlight self-hosted qualification,PF-W09-T05,S,not-started,tasks/W10_self_host_harden_and_release_decision/PF-W10-T01.md
+PF-W10-T02,W10,M5,"Documentation, support matrix and operational freeze",PF-W10-T01,S,not-started,tasks/W10_self_host_harden_and_release_decision/PF-W10-T02.md
+PF-W10-T03,W10,M5,Threat-model retest and protected v1 release decision,PF-W10-T02,S,not-started,tasks/W10_self_host_harden_and_release_decision/PF-W10-T03.md

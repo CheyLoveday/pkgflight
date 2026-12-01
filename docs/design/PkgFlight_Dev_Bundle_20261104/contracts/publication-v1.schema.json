@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pkgflight.example.invalid/contracts/publication-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "candidate_id",
+    "index",
+    "observation",
+    "observed_at",
+    "workflow_run_id",
+    "artifacts",
+    "approval_reference"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "pkgflight-publication/v1"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_id": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "index": {
+      "enum": [
+        "testpypi",
+        "pypi"
+      ]
+    },
+    "observation": {
+      "enum": [
+        "observed",
+        "verified",
+        "incomplete"
+      ]
+    },
+    "observed_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workflow_run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifacts": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "filename",
+          "sha256",
+          "size_bytes",
+          "download_url"
+        ],
+        "properties": {
+          "filename": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "download_url": {
+            "type": "string",
+            "pattern": "^https://"
+          }
+        }
+      }
+    },
+    "approval_reference": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

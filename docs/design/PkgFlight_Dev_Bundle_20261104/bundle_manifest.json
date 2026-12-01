@@ -1,0 +1,468 @@
+{
+  "schema_version": "pkgflight-dev-bundle/v1",
+  "bundle_name": "PkgFlight_Dev_Bundle_20261104",
+  "created_utc_date": "2026-11-04",
+  "bundle_state": "design-only",
+  "waves": 11,
+  "implementation_tasks": 47,
+  "required_gates": 16,
+  "normative_design_invariants": 16,
+  "design_files_excluding_manifest": 91,
+  "files": [
+    {
+      "path": "ACCEPTANCE_TRACEABILITY.csv",
+      "sha256": "961f77f06e70bcf9900f508f9e9406839514ec7a326966c8d3928cdc4e56178a",
+      "size_bytes": 1604
+    },
+    {
+      "path": "ACCEPTANCE_TRACEABILITY.md",
+      "sha256": "bb16c6540f5aae7532f0353eb997ccd7e33167791ce5e8f7c76d8440827d73c1",
+      "size_bytes": 2746
+    },
+    {
+      "path": "EXECUTION_MATRIX.csv",
+      "sha256": "5f387ac2279626c53da5b25f983f68bb0788aeb6157f94223704be97128e5ecf",
+      "size_bytes": 7170
+    },
+    {
+      "path": "PKGFLIGHT_CONSOLIDATED_V1_DESIGN.md",
+      "sha256": "4b28aa4e2a418fece9d865767818648e4ce8efaaae43fe802b40fd9f8db2a75f",
+      "size_bytes": 53508
+    },
+    {
+      "path": "README.md",
+      "sha256": "774651f4f2a43ccc3ec182d82e991d54c3f02c11c142e69f423e84d29e4d170b",
+      "size_bytes": 5542
+    },
+    {
+      "path": "TASK_INDEX.md",
+      "sha256": "620bd8791d0a4e719454c58fa013cde17355e935ed5d72db8b95ceabb856554f",
+      "size_bytes": 7864
+    },
+    {
+      "path": "WAVES.md",
+      "sha256": "59b7dc7960e99e9bae7664af77ed954126ee70e8dc31a1619ba1bfaf81cfecaf",
+      "size_bytes": 4327
+    },
+    {
+      "path": "agents/IMPLEMENTATION_HANDOFF.md",
+      "sha256": "a6e97e506a8c7deb243d6913ee81ba00cb89705ce818c3fa222a6ed56f86508f",
+      "size_bytes": 4964
+    },
+    {
+      "path": "contracts/candidate-v1.schema.json",
+      "sha256": "0de635e4335f0c20079bdb952cce0ba031a0938c4edd1e654e765fe4d9ca1749",
+      "size_bytes": 5320
+    },
+    {
+      "path": "contracts/gate-result-v1.schema.json",
+      "sha256": "c4aafda279558d9f73bbe7b92502a9ce4279acbd7c77ac026bf09709fddc5492",
+      "size_bytes": 1222
+    },
+    {
+      "path": "contracts/pkgflight-config-v1.schema.json",
+      "sha256": "55c75f82a1dd10048a363f6e24a8ed74dd18f21d1fb625e5678ca591f73caa03",
+      "size_bytes": 4500
+    },
+    {
+      "path": "contracts/publication-v1.schema.json",
+      "sha256": "c95f040e70b0946797cb93583de53e1717887bf7b873fa332efbab356fb55390",
+      "size_bytes": 1814
+    },
+    {
+      "path": "examples/CI_RELEASE_WORKFLOW_CONTRACT.md",
+      "sha256": "5fce9206eac437c9d8a5039b62aa6acba10b593d33216d7c13d33a470de02d5a",
+      "size_bytes": 2588
+    },
+    {
+      "path": "examples/README.md",
+      "sha256": "151d32f0edf5def0924deea513ee1f1f835f12fa86fdd68abd578a875ddbf579",
+      "size_bytes": 690
+    },
+    {
+      "path": "examples/candidate.example.json",
+      "sha256": "78817f24d2e1365af2c706dc830ee668198772e0d5bfe7b0bba5289d9c694846",
+      "size_bytes": 8494
+    },
+    {
+      "path": "examples/pkgflight.toml",
+      "sha256": "80df4ad4bf216a7bb062969ef47787a48459df536899b787d3d62a292981eaf1",
+      "size_bytes": 904
+    },
+    {
+      "path": "examples/publication.example.json",
+      "sha256": "15ff727e7b3ca24f45003c0d897fdca33a35a1948680dae6d9e8caf292bccc73",
+      "size_bytes": 365
+    },
+    {
+      "path": "gates.csv",
+      "sha256": "0da4ecb918fb7d5c63c8b070ca69b7e6f115c012ff39b5d27ff9a196bc750ee5",
+      "size_bytes": 1373
+    },
+    {
+      "path": "registers/ADOPTION_BASELINE_TEMPLATE.md",
+      "sha256": "f14539c22175e2959f7cc1add4fc70f4b56b7929dc4ff67fb398b734c0ea9887",
+      "size_bytes": 1166
+    },
+    {
+      "path": "registers/BUNDLE_QA.md",
+      "sha256": "da4fd55502d36e4249ad94f713022a7369cc35fe9b0db073da47b20d56096857",
+      "size_bytes": 1464
+    },
+    {
+      "path": "registers/DECISIONS_AND_PROVENANCE.md",
+      "sha256": "2eb5f9e6bf7ebea6f62f57f08ef9b3284547b509ad5b15506f54dfd2dca34a5d",
+      "size_bytes": 5356
+    },
+    {
+      "path": "registers/RELEASE_DECISION_TEMPLATE.md",
+      "sha256": "381dbf50bf21c559530a4fe1578272a1d6473a66ebafa6acc6f68da42b3ed107",
+      "size_bytes": 891
+    },
+    {
+      "path": "registers/RELEASE_SIGNOFF.md",
+      "sha256": "35251e834a94ad583a8c4c20470ea09da53dedb0e12d2f4068950cb50075fd5f",
+      "size_bytes": 3736
+    },
+    {
+      "path": "spec/01_PRODUCT_CONTRACT.md",
+      "sha256": "968a371611bfdaca44d08a5577e364c51d8ef3e096728d8a83077bb05e5d7abe",
+      "size_bytes": 6562
+    },
+    {
+      "path": "spec/02_ARCHITECTURE.md",
+      "sha256": "9d6b8835dbf5affe9a42fd99d193ee0ca286f06b790fc58e0513c7bf77407b3c",
+      "size_bytes": 7256
+    },
+    {
+      "path": "spec/03_CLI_AND_CONFIG.md",
+      "sha256": "945649e227b9dd64dcc721ada50a6b5bb977c20269e72e542f9e971732770347",
+      "size_bytes": 6852
+    },
+    {
+      "path": "spec/04_EVIDENCE_AND_SCHEMAS.md",
+      "sha256": "884c60bb2076e60b909590b98b4821feeb37cd5caa7910f26cf02d5e3af4697b",
+      "size_bytes": 6903
+    },
+    {
+      "path": "spec/05_GATES_AND_POLICY.md",
+      "sha256": "f0b26e38f28e75be8ffd35c72bba4494a7a3648f301416ead7f011cbf20d00d9",
+      "size_bytes": 5391
+    },
+    {
+      "path": "spec/06_SECURITY_AND_RELEASE.md",
+      "sha256": "bbe96576753d9ae06c7de6db67b59f0e17697c3f2181f1fe93732a3bd6adef43",
+      "size_bytes": 7871
+    },
+    {
+      "path": "spec/07_TEST_AND_ASSURANCE.md",
+      "sha256": "4e5aed68d3aa12e40dda8d14c7ae84f472bbebe2831221a9d897cfe7cbf77dda",
+      "size_bytes": 6158
+    },
+    {
+      "path": "spec/08_ADOPTION_AND_OPERATIONS.md",
+      "sha256": "188a23a9ef0a1ef3350231fabc8534c9709b6b9aa60c7e094aeebc8ad3d1495a",
+      "size_bytes": 5473
+    },
+    {
+      "path": "task_index.json",
+      "sha256": "d5089c8adfa0c41a88f3c37c5e10aaa4250a1d8e2e38b2e401129cfe992e8bee",
+      "size_bytes": 19332
+    },
+    {
+      "path": "tasks/W00_recovery_and_authority_freeze/PF-W00-T01.md",
+      "sha256": "44759cca53513b117caf3131b059b230434411b2ec88104bad50146b87ffa034",
+      "size_bytes": 3304
+    },
+    {
+      "path": "tasks/W00_recovery_and_authority_freeze/PF-W00-T02.md",
+      "sha256": "c78293a80624c81d734fdf6034fdb7001db4e35c5fcdcb5bf56c972af9db74d2",
+      "size_bytes": 3071
+    },
+    {
+      "path": "tasks/W00_recovery_and_authority_freeze/PF-W00-T03.md",
+      "sha256": "4527fcde58a148661cdd668b85f858569669e2b27861c0385ccf6577e97a32fd",
+      "size_bytes": 2989
+    },
+    {
+      "path": "tasks/W00_recovery_and_authority_freeze/README.md",
+      "sha256": "002819ff4f2d0fb714291c7d54e950bd94a902d8880460306ae0e09d4df0d324",
+      "size_bytes": 1639
+    },
+    {
+      "path": "tasks/W01_core_foundation_and_interfaces/PF-W01-T01.md",
+      "sha256": "082271d51d93b1b03bad30ba5c1c15300c5d7001f35227af07a4b3ef0d03c9ce",
+      "size_bytes": 3191
+    },
+    {
+      "path": "tasks/W01_core_foundation_and_interfaces/PF-W01-T02.md",
+      "sha256": "c19a5df476707fa662244228798c63b44801288804c819672adad6bcaa9bc868",
+      "size_bytes": 3065
+    },
+    {
+      "path": "tasks/W01_core_foundation_and_interfaces/PF-W01-T03.md",
+      "sha256": "ddd482c060cb2bad6b71b3dae690d3cdcd9a3e2a3c923397074390af77ca8574",
+      "size_bytes": 3030
+    },
+    {
+      "path": "tasks/W01_core_foundation_and_interfaces/PF-W01-T04.md",
+      "sha256": "f9e4a9b1a6a0d95e2afeab82d6268222c22a80398fe86e706d7a90d1aa7e5930",
+      "size_bytes": 3072
+    },
+    {
+      "path": "tasks/W01_core_foundation_and_interfaces/README.md",
+      "sha256": "4b59dd7005f5f65be423d7db55cabd7e0a0daf0146164ae2581317090e0ee388",
+      "size_bytes": 1735
+    },
+    {
+      "path": "tasks/W02_static_inspection_and_configuration/PF-W02-T01.md",
+      "sha256": "db7f0dbaef37325992fb4896eac03c46b074cdd9dfc6d57848a0af1740ce29fe",
+      "size_bytes": 3055
+    },
+    {
+      "path": "tasks/W02_static_inspection_and_configuration/PF-W02-T02.md",
+      "sha256": "201f2ffc5e908e9c25483ddcecd4400fa5376a9af9fcc9063197bc495d188443",
+      "size_bytes": 3030
+    },
+    {
+      "path": "tasks/W02_static_inspection_and_configuration/PF-W02-T03.md",
+      "sha256": "b7d3aecdd61f509aeef07beaf55248f58df44cbf15a9b8074b960683e899c2fc",
+      "size_bytes": 3007
+    },
+    {
+      "path": "tasks/W02_static_inspection_and_configuration/PF-W02-T04.md",
+      "sha256": "3f9d0188d5d1115131b5eb894212573fd8ee62eb88a1059eb440b5ea269cef1e",
+      "size_bytes": 3073
+    },
+    {
+      "path": "tasks/W02_static_inspection_and_configuration/README.md",
+      "sha256": "252744a706191b0994d9aec3815ebd5de6bbb60c44fbba126378cd31ac3b5acd",
+      "size_bytes": 1732
+    },
+    {
+      "path": "tasks/W03_deterministic_gates_and_reporting/PF-W03-T01.md",
+      "sha256": "ac7d284a4e7fd52de3da9133390492c7a5836f9376fec625c4975dd6934b2d10",
+      "size_bytes": 3056
+    },
+    {
+      "path": "tasks/W03_deterministic_gates_and_reporting/PF-W03-T02.md",
+      "sha256": "2611c93789cb699d9274e499deb8313b8a6ecc16be1892913528b3333b33cec3",
+      "size_bytes": 3055
+    },
+    {
+      "path": "tasks/W03_deterministic_gates_and_reporting/PF-W03-T03.md",
+      "sha256": "cb7b3f5a7d017c3cc035be5d94af9d3dcd565f2fdc100cc9f132ca9f24d31d3d",
+      "size_bytes": 3120
+    },
+    {
+      "path": "tasks/W03_deterministic_gates_and_reporting/PF-W03-T04.md",
+      "sha256": "d024cdc0aa0e05e8a2b2790b91a0578bd31dc47f00c94ce3133325618eb4cdf3",
+      "size_bytes": 3016
+    },
+    {
+      "path": "tasks/W03_deterministic_gates_and_reporting/PF-W03-T05.md",
+      "sha256": "21aa890e3389bbecbe051ee21244f99669a98d1125bd37be78f665083f6e8ee6",
+      "size_bytes": 2967
+    },
+    {
+      "path": "tasks/W03_deterministic_gates_and_reporting/README.md",
+      "sha256": "9f001a797cf4ce28ace92afcc784000a74a16e6c5624f729ff96637b899ec640",
+      "size_bytes": 1860
+    },
+    {
+      "path": "tasks/W04_build_and_installed_artifacts/PF-W04-T01.md",
+      "sha256": "72cf31fabda2fea488e20462940da37da65f93e6277c5c77ef9c5317875a1b56",
+      "size_bytes": 3069
+    },
+    {
+      "path": "tasks/W04_build_and_installed_artifacts/PF-W04-T02.md",
+      "sha256": "871c3697f32c18485b37c3831976e06e3cc2d9e44cd2c98482302cd8db172ab2",
+      "size_bytes": 3041
+    },
+    {
+      "path": "tasks/W04_build_and_installed_artifacts/PF-W04-T03.md",
+      "sha256": "3f178403716976073fdd4e13bb38dfdee574bf67e77d2cdf54864919143ada35",
+      "size_bytes": 3035
+    },
+    {
+      "path": "tasks/W04_build_and_installed_artifacts/PF-W04-T04.md",
+      "sha256": "2e1e8cb55eb4bffd5a3832513c701e0fedf40934f85a3730a00df17ba80984cb",
+      "size_bytes": 3130
+    },
+    {
+      "path": "tasks/W04_build_and_installed_artifacts/PF-W04-T05.md",
+      "sha256": "40bb69d372ec2054e81daf97a6da8252a0d4c382044bf13b84b3cb5425cca1ef",
+      "size_bytes": 3008
+    },
+    {
+      "path": "tasks/W04_build_and_installed_artifacts/README.md",
+      "sha256": "1b4080124fe317ddec34bdcc59b74398805ce15283732aa6a2e06f4f653bac6c",
+      "size_bytes": 1864
+    },
+    {
+      "path": "tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T01.md",
+      "sha256": "373a0f8dcf0004c31a4e8a1395c4a7e483facf2ce7faeba9db2e32e6ee0e7855",
+      "size_bytes": 3104
+    },
+    {
+      "path": "tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T02.md",
+      "sha256": "bd20433dec38da33e03871ae83a06f93b087120381175f1a65276754f153732a",
+      "size_bytes": 3057
+    },
+    {
+      "path": "tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T03.md",
+      "sha256": "cb226d96f465c83a88bd1cde602b567e491f26531794b439f8864e66dd93ceac",
+      "size_bytes": 3093
+    },
+    {
+      "path": "tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T04.md",
+      "sha256": "ae378313005564a3397a42ff56f9f905f35dcac9d467661b106403550525205d",
+      "size_bytes": 3131
+    },
+    {
+      "path": "tasks/W05_sealed_evidence_and_independent_verifier/README.md",
+      "sha256": "09ab6fd5c05b2f189b5795a55e2d5bb685e2b3a55faf1b3669f69282257c1dd7",
+      "size_bytes": 1750
+    },
+    {
+      "path": "tasks/W06_candidate_lifecycle_and_staging/PF-W06-T01.md",
+      "sha256": "08403a57de5ed03b656ca8b5701fc3575125c301b3462c79b1886a954f0d377c",
+      "size_bytes": 3180
+    },
+    {
+      "path": "tasks/W06_candidate_lifecycle_and_staging/PF-W06-T02.md",
+      "sha256": "a3997f2f9cc1a40c6958dca9786da1ee5c3f21df82072d8545013e6de9ecf60f",
+      "size_bytes": 3086
+    },
+    {
+      "path": "tasks/W06_candidate_lifecycle_and_staging/PF-W06-T03.md",
+      "sha256": "85bd7c769975310f762f983e8909f74cd3a80e82ac6ab641cecfd501398dbc14",
+      "size_bytes": 3055
+    },
+    {
+      "path": "tasks/W06_candidate_lifecycle_and_staging/PF-W06-T04.md",
+      "sha256": "1ee01992f3d3cf5f02efa09fed8cdb482fc7f86ed9667df40158a036f96ef666",
+      "size_bytes": 3053
+    },
+    {
+      "path": "tasks/W06_candidate_lifecycle_and_staging/README.md",
+      "sha256": "80d12c6f62ea599a04809701e6a7aff03ccccf05568507bdb678f1a584a477ed",
+      "size_bytes": 1729
+    },
+    {
+      "path": "tasks/W07_protected_ci_publication_authority/PF-W07-T01.md",
+      "sha256": "d07a1cb8f7077d797b68821d8b151cf2149b74f22211c9c496d67a284a415a9a",
+      "size_bytes": 2966
+    },
+    {
+      "path": "tasks/W07_protected_ci_publication_authority/PF-W07-T02.md",
+      "sha256": "bffa580403abbf7419bfeacafc90021801bffeef2894e52e2e803ec703f60b92",
+      "size_bytes": 3042
+    },
+    {
+      "path": "tasks/W07_protected_ci_publication_authority/PF-W07-T03.md",
+      "sha256": "370fc80df2021f96a7cb980c03c973d1bcb5af1da09690dba00d0fc2b76f3f1e",
+      "size_bytes": 2985
+    },
+    {
+      "path": "tasks/W07_protected_ci_publication_authority/PF-W07-T04.md",
+      "sha256": "f45e80e77b30903fa7b7bd453f487245b4830816ba9a1151afa2cef0baafa817",
+      "size_bytes": 3084
+    },
+    {
+      "path": "tasks/W07_protected_ci_publication_authority/PF-W07-T05.md",
+      "sha256": "cb1ebb953efededae18e8f08672452c4e48d5d6648e9670c8ff1830119f6815e",
+      "size_bytes": 3040
+    },
+    {
+      "path": "tasks/W07_protected_ci_publication_authority/README.md",
+      "sha256": "d8b95b588f6516d6a53005220aca2248c88d22a937690b45049b00b28206ff0d",
+      "size_bytes": 1888
+    },
+    {
+      "path": "tasks/W08_templates_and_safe_adoption/PF-W08-T01.md",
+      "sha256": "88d476efa84f992f1468dbbb9911fcece39dc699600c2e0c4eae178fd297edac",
+      "size_bytes": 2993
+    },
+    {
+      "path": "tasks/W08_templates_and_safe_adoption/PF-W08-T02.md",
+      "sha256": "2c8ae250c362445e0e10f0081755d49e606cf7335b7ad6b27dae7448aa08c007",
+      "size_bytes": 2940
+    },
+    {
+      "path": "tasks/W08_templates_and_safe_adoption/PF-W08-T03.md",
+      "sha256": "c3d05022474a6676c814278f4e6f4477fc671b0a1221eadcf18e815c11e00ae7",
+      "size_bytes": 3093
+    },
+    {
+      "path": "tasks/W08_templates_and_safe_adoption/PF-W08-T04.md",
+      "sha256": "dcab4ddb40ae9b2945da32e093977657b6e43c7c8399cb5853e9ace049b36210",
+      "size_bytes": 2992
+    },
+    {
+      "path": "tasks/W08_templates_and_safe_adoption/PF-W08-T05.md",
+      "sha256": "4e7bf43825c57f11a880b9aeb294796cf9e74b57ce6107fd2032b26c41bf1c85",
+      "size_bytes": 2994
+    },
+    {
+      "path": "tasks/W08_templates_and_safe_adoption/README.md",
+      "sha256": "333a2d9b08915eba567b2e9924117350cd7b3a464cc74596696d1b5b571bc067",
+      "size_bytes": 1806
+    },
+    {
+      "path": "tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T01.md",
+      "sha256": "eaadd5c0e38ad45eb73dac66d0a101c8ed38e00723770d1b679ed1955aad7e7e",
+      "size_bytes": 2958
+    },
+    {
+      "path": "tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T02.md",
+      "sha256": "f9126c3ac7bbc7e3206bc67f0899494c85284624dae98a54f393621ea8d27632",
+      "size_bytes": 3003
+    },
+    {
+      "path": "tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T03.md",
+      "sha256": "80a48353211c8fd9c956cadfa02289b6141a36429b9586251d4c92fc06cac9ef",
+      "size_bytes": 3017
+    },
+    {
+      "path": "tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T04.md",
+      "sha256": "737294de19285635b1cad751a89ac7abd069244eabfcde321db0e54936ba2387",
+      "size_bytes": 3084
+    },
+    {
+      "path": "tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T05.md",
+      "sha256": "c33900b9bd196551ce8fe630fa81e75389ee3fc550c91cfed2e14765be56a605",
+      "size_bytes": 3039
+    },
+    {
+      "path": "tasks/W09_two_adopter_pilots_and_sign_off/README.md",
+      "sha256": "cc7987af716b38593cabd66a1f1664193458c9b43ac5712f58c74e26f9bc56b2",
+      "size_bytes": 1872
+    },
+    {
+      "path": "tasks/W10_self_host_harden_and_release_decision/PF-W10-T01.md",
+      "sha256": "0ab92ac058cb9b2c1b24aa38fef3c95661f1d1fba99266bbb88600f361a5919e",
+      "size_bytes": 3047
+    },
+    {
+      "path": "tasks/W10_self_host_harden_and_release_decision/PF-W10-T02.md",
+      "sha256": "e6d1b8ee5c642ff9aa9d03f6ec4469d8a101e822d6e03e67642d3148760fed19",
+      "size_bytes": 3053
+    },
+    {
+      "path": "tasks/W10_self_host_harden_and_release_decision/PF-W10-T03.md",
+      "sha256": "50e7ab096e7118f4136d7c39b65f6ef14979e1e0be13fbf4e3ef07bebe8e8a85",
+      "size_bytes": 3034
+    },
+    {
+      "path": "tasks/W10_self_host_harden_and_release_decision/README.md",
+      "sha256": "8be18f1915be42caf1cc899eb2f5e20f05b85b00958aa3aa1d5a21c3857aa17a",
+      "size_bytes": 1643
+    },
+    {
+      "path": "tools/validate_bundle.py",
+      "sha256": "8311e6364a37915334810d6bb9346cb9d7dffade6161814e9f4e25519327a687",
+      "size_bytes": 5754
+    }
+  ]
+}

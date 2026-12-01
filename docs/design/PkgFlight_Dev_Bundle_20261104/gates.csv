@@ -1,0 +1,17 @@
+gate_id,purpose,introduced,wave,owner_task,required_evidence,non_optional
+G00,config/policy validity,M1,W02,PF-W02-T03,config sha/schema,yes
+G01,clean source and exact git SHA,M1,W03,PF-W03-T02,git ref/dirty paths,yes
+G02,name/version/tag/py support,M1,W03,PF-W03-T02,pyproject/ref/build metadata,yes
+G03,safe source inventory,M1,W02,PF-W02-T04,tracked paths and excluded refs,yes
+G04,approved source command gates,M1,W03,PF-W03-T03,exit/stdout/stderr/timeouts,yes
+G05,pinned build environment,M2,W04,PF-W04-T01,build env/toolchain digest,yes
+G06,single clean sdist+wheel build,M2,W04,PF-W04-T01,build output hashes,yes
+G07,archive/metadata safety,M2,W04,PF-W04-T02,archive member inventory,yes
+G08,wheel installed smoke,M2,W04,PF-W04-T04,venv install/import/entrypoint,yes
+G09,sdist installed smoke,M2,W04,PF-W04-T04,venv install/import/entrypoint,yes
+G10,supported interpreter matrix,M2,W04,PF-W04-T04,version-cell CI receipts,yes
+G11,hash-bound candidate seal,M2,W05,PF-W05-T02,canonical manifest+sha,yes
+G12,offline independent verify,M2,W05,PF-W05-T03,external verifier result,yes
+G13,TestPyPI stage exact readback,M3,W06,PF-W06-T03,remote downloaded hashes,yes-if-stage
+G14,protected human approval,M3,W07,PF-W07-T04,GitHub environment approval,yes-for-production
+G15,PyPI exact readback,M3,W07,PF-W07-T05,remote downloaded hashes,yes-for-production

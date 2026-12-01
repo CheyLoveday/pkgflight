@@ -1,0 +1,706 @@
+{
+  "schema_version": "pkgflight-task-index/v1",
+  "baseline": "2026-11-04",
+  "status": "design-not-implementation",
+  "waves": [
+    {
+      "id": "W00",
+      "title": "Recovery and authority freeze",
+      "milestone": "M0",
+      "description": "Recover the real source; reconcile design against facts before any modification."
+    },
+    {
+      "id": "W01",
+      "title": "Core foundation and interfaces",
+      "milestone": "M1",
+      "description": "Create installable minimal package, immutable data contracts, CLI shell and test harness."
+    },
+    {
+      "id": "W02",
+      "title": "Static inspection and configuration",
+      "milestone": "M1",
+      "description": "Safely parse project facts without importing or executing source."
+    },
+    {
+      "id": "W03",
+      "title": "Deterministic gates and reporting",
+      "milestone": "M1",
+      "description": "Execute approved source gates, aggregate fail-closed results and report."
+    },
+    {
+      "id": "W04",
+      "title": "Build and installed artifacts",
+      "milestone": "M2",
+      "description": "Produce and inspect actual wheel/sdist once, test clean installed behavior."
+    },
+    {
+      "id": "W05",
+      "title": "Sealed evidence and independent verifier",
+      "milestone": "M2",
+      "description": "Create canonical candidate subjects, check digests independently and refuse tamper."
+    },
+    {
+      "id": "W06",
+      "title": "Candidate lifecycle and staging",
+      "milestone": "M3",
+      "description": "Track legal transitions and verify real staging with exact bytes."
+    },
+    {
+      "id": "W07",
+      "title": "Protected CI publication authority",
+      "milestone": "M3",
+      "description": "Separate tests/build from OIDC publication; require human approval and reconcile PyPI."
+    },
+    {
+      "id": "W08",
+      "title": "Templates and safe adoption",
+      "milestone": "M4",
+      "description": "Generate/update project structures with version pinning and reviewed diffs."
+    },
+    {
+      "id": "W09",
+      "title": "Two adopter pilots and sign-off",
+      "milestone": "M4",
+      "description": "Use eprocesses first, then ExactCIs, with proof of unchanged scientific behavior."
+    },
+    {
+      "id": "W10",
+      "title": "Self-host, harden and release decision",
+      "milestone": "M5",
+      "description": "Qualify PkgFlight itself and freeze external product claims after security review."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "PF-W00-T01",
+      "wave": "W00",
+      "number": 1,
+      "title": "Locate and freeze actual PkgFlight authority",
+      "depends_on": [],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W00_recovery_and_authority_freeze/PF-W00-T01.md"
+    },
+    {
+      "id": "PF-W00-T02",
+      "wave": "W00",
+      "number": 2,
+      "title": "Reconcile original specification against baseline",
+      "depends_on": [
+        "PF-W00-T01"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W00_recovery_and_authority_freeze/PF-W00-T02.md"
+    },
+    {
+      "id": "PF-W00-T03",
+      "wave": "W00",
+      "number": 3,
+      "title": "Freeze release authority, scopes and implementation contract",
+      "depends_on": [
+        "PF-W00-T02"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W00_recovery_and_authority_freeze/PF-W00-T03.md"
+    },
+    {
+      "id": "PF-W01-T01",
+      "wave": "W01",
+      "number": 1,
+      "title": "Build minimal installable product skeleton",
+      "depends_on": [
+        "PF-W00-T03"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W01_core_foundation_and_interfaces/PF-W01-T01.md"
+    },
+    {
+      "id": "PF-W01-T02",
+      "wave": "W01",
+      "number": 2,
+      "title": "Implement immutable domain types and errors",
+      "depends_on": [
+        "PF-W01-T01"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W01_core_foundation_and_interfaces/PF-W01-T02.md"
+    },
+    {
+      "id": "PF-W01-T03",
+      "wave": "W01",
+      "number": 3,
+      "title": "Implement thin CLI router and stable exit codes",
+      "depends_on": [
+        "PF-W01-T02"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W01_core_foundation_and_interfaces/PF-W01-T03.md"
+    },
+    {
+      "id": "PF-W01-T04",
+      "wave": "W01",
+      "number": 4,
+      "title": "Establish CI, fixtures and independent goldens",
+      "depends_on": [
+        "PF-W01-T03"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W01_core_foundation_and_interfaces/PF-W01-T04.md"
+    },
+    {
+      "id": "PF-W02-T01",
+      "wave": "W02",
+      "number": 1,
+      "title": "Safe pyproject and Git source inventory",
+      "depends_on": [
+        "PF-W01-T02"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W02_static_inspection_and_configuration/PF-W02-T01.md"
+    },
+    {
+      "id": "PF-W02-T02",
+      "wave": "W02",
+      "number": 2,
+      "title": "Secure path and archive-path normalization",
+      "depends_on": [
+        "PF-W01-T02"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W02_static_inspection_and_configuration/PF-W02-T02.md"
+    },
+    {
+      "id": "PF-W02-T03",
+      "wave": "W02",
+      "number": 3,
+      "title": "Closed TOML policy parser and default minima",
+      "depends_on": [
+        "PF-W01-T02"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W02_static_inspection_and_configuration/PF-W02-T03.md"
+    },
+    {
+      "id": "PF-W02-T04",
+      "wave": "W02",
+      "number": 4,
+      "title": "Static inspect and doctor reports",
+      "depends_on": [
+        "PF-W02-T01",
+        "PF-W02-T02",
+        "PF-W02-T03",
+        "PF-W01-T03"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W02_static_inspection_and_configuration/PF-W02-T04.md"
+    },
+    {
+      "id": "PF-W03-T01",
+      "wave": "W03",
+      "number": 1,
+      "title": "Deterministic gate registry and reducer",
+      "depends_on": [
+        "PF-W02-T03",
+        "PF-W01-T02"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W03_deterministic_gates_and_reporting/PF-W03-T01.md"
+    },
+    {
+      "id": "PF-W03-T02",
+      "wave": "W03",
+      "number": 2,
+      "title": "Source gates G01\u2013G03 and version/tag consistency",
+      "depends_on": [
+        "PF-W03-T01",
+        "PF-W02-T01"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W03_deterministic_gates_and_reporting/PF-W03-T02.md"
+    },
+    {
+      "id": "PF-W03-T03",
+      "wave": "W03",
+      "number": 3,
+      "title": "Approved subprocess runner for G04",
+      "depends_on": [
+        "PF-W03-T01",
+        "PF-W01-T03"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W03_deterministic_gates_and_reporting/PF-W03-T03.md"
+    },
+    {
+      "id": "PF-W03-T04",
+      "wave": "W03",
+      "number": 4,
+      "title": "Policy profiles and gate command dependencies",
+      "depends_on": [
+        "PF-W03-T01",
+        "PF-W03-T03"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W03_deterministic_gates_and_reporting/PF-W03-T04.md"
+    },
+    {
+      "id": "PF-W03-T05",
+      "wave": "W03",
+      "number": 5,
+      "title": "Stable machine-readable run report",
+      "depends_on": [
+        "PF-W03-T01",
+        "PF-W02-T04"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W03_deterministic_gates_and_reporting/PF-W03-T05.md"
+    },
+    {
+      "id": "PF-W04-T01",
+      "wave": "W04",
+      "number": 1,
+      "title": "Isolated one-time sdist/wheel build",
+      "depends_on": [
+        "PF-W03-T02",
+        "PF-W03-T03",
+        "PF-W03-T04"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W04_build_and_installed_artifacts/PF-W04-T01.md"
+    },
+    {
+      "id": "PF-W04-T02",
+      "wave": "W04",
+      "number": 2,
+      "title": "Archive and path safety verifier G07",
+      "depends_on": [
+        "PF-W04-T01",
+        "PF-W02-T02"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W04_build_and_installed_artifacts/PF-W04-T02.md"
+    },
+    {
+      "id": "PF-W04-T03",
+      "wave": "W04",
+      "number": 3,
+      "title": "Distribution metadata and version reconciliation",
+      "depends_on": [
+        "PF-W04-T01",
+        "PF-W03-T02"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W04_build_and_installed_artifacts/PF-W04-T03.md"
+    },
+    {
+      "id": "PF-W04-T04",
+      "wave": "W04",
+      "number": 4,
+      "title": "Clean wheel and sdist installation gates",
+      "depends_on": [
+        "PF-W04-T02",
+        "PF-W04-T03"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W04_build_and_installed_artifacts/PF-W04-T04.md"
+    },
+    {
+      "id": "PF-W04-T05",
+      "wave": "W04",
+      "number": 5,
+      "title": "Rebuild comparison and environment qualification",
+      "depends_on": [
+        "PF-W04-T04"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W04_build_and_installed_artifacts/PF-W04-T05.md"
+    },
+    {
+      "id": "PF-W05-T01",
+      "wave": "W05",
+      "number": 1,
+      "title": "Strict canonical JSON and schema reader",
+      "depends_on": [
+        "PF-W03-T05",
+        "PF-W04-T04"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T01.md"
+    },
+    {
+      "id": "PF-W05-T02",
+      "wave": "W05",
+      "number": 2,
+      "title": "Sealed candidate manifest and SHA binding",
+      "depends_on": [
+        "PF-W05-T01"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T02.md"
+    },
+    {
+      "id": "PF-W05-T03",
+      "wave": "W05",
+      "number": 3,
+      "title": "Independent offline verifier with tamper suite",
+      "depends_on": [
+        "PF-W05-T02"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T03.md"
+    },
+    {
+      "id": "PF-W05-T04",
+      "wave": "W05",
+      "number": 4,
+      "title": "Append-only receipts and lifecycle evidence reducer",
+      "depends_on": [
+        "PF-W05-T03"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W05_sealed_evidence_and_independent_verifier/PF-W05-T04.md"
+    },
+    {
+      "id": "PF-W06-T01",
+      "wave": "W06",
+      "number": 1,
+      "title": "Candidate command and immutable lifecycle checkpoint",
+      "depends_on": [
+        "PF-W05-T04"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W06_candidate_lifecycle_and_staging/PF-W06-T01.md"
+    },
+    {
+      "id": "PF-W06-T02",
+      "wave": "W06",
+      "number": 2,
+      "title": "TestPyPI publisher adapter contract and mock",
+      "depends_on": [
+        "PF-W06-T01"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W06_candidate_lifecycle_and_staging/PF-W06-T02.md"
+    },
+    {
+      "id": "PF-W06-T03",
+      "wave": "W06",
+      "number": 3,
+      "title": "Staged registry readback and exact digest verification",
+      "depends_on": [
+        "PF-W06-T02"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W06_candidate_lifecycle_and_staging/PF-W06-T03.md"
+    },
+    {
+      "id": "PF-W06-T04",
+      "wave": "W06",
+      "number": 4,
+      "title": "Sealed candidate handoff and approval request",
+      "depends_on": [
+        "PF-W06-T03"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W06_candidate_lifecycle_and_staging/PF-W06-T04.md"
+    },
+    {
+      "id": "PF-W07-T01",
+      "wave": "W07",
+      "number": 1,
+      "title": "PR/source CI with least-privilege permissions",
+      "depends_on": [
+        "PF-W03-T05"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W07_protected_ci_publication_authority/PF-W07-T01.md"
+    },
+    {
+      "id": "PF-W07-T02",
+      "wave": "W07",
+      "number": 2,
+      "title": "Release candidate build workflow and immutable storage",
+      "depends_on": [
+        "PF-W07-T01",
+        "PF-W04-T04",
+        "PF-W05-T03"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W07_protected_ci_publication_authority/PF-W07-T02.md"
+    },
+    {
+      "id": "PF-W07-T03",
+      "wave": "W07",
+      "number": 3,
+      "title": "Separate TestPyPI OIDC workflow",
+      "depends_on": [
+        "PF-W07-T02",
+        "PF-W06-T02"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W07_protected_ci_publication_authority/PF-W07-T03.md"
+    },
+    {
+      "id": "PF-W07-T04",
+      "wave": "W07",
+      "number": 4,
+      "title": "Protected PyPI production promotion workflow",
+      "depends_on": [
+        "PF-W07-T03",
+        "PF-W06-T04"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W07_protected_ci_publication_authority/PF-W07-T04.md"
+    },
+    {
+      "id": "PF-W07-T05",
+      "wave": "W07",
+      "number": 5,
+      "title": "PyPI readback reconciliation and publication receipts",
+      "depends_on": [
+        "PF-W07-T04"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W07_protected_ci_publication_authority/PF-W07-T05.md"
+    },
+    {
+      "id": "PF-W08-T01",
+      "wave": "W08",
+      "number": 1,
+      "title": "Version-pinned Copier template baseline",
+      "depends_on": [
+        "PF-W02-T03"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W08_templates_and_safe_adoption/PF-W08-T01.md"
+    },
+    {
+      "id": "PF-W08-T02",
+      "wave": "W08",
+      "number": 2,
+      "title": "Safe `init` diff/plan with explicit apply",
+      "depends_on": [
+        "PF-W08-T01"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W08_templates_and_safe_adoption/PF-W08-T02.md"
+    },
+    {
+      "id": "PF-W08-T03",
+      "wave": "W08",
+      "number": 3,
+      "title": "Non-destructive existing-repo adoption planner",
+      "depends_on": [
+        "PF-W08-T02",
+        "PF-W02-T04"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W08_templates_and_safe_adoption/PF-W08-T03.md"
+    },
+    {
+      "id": "PF-W08-T04",
+      "wave": "W08",
+      "number": 4,
+      "title": "Template sync and drift reporting",
+      "depends_on": [
+        "PF-W08-T03"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W08_templates_and_safe_adoption/PF-W08-T04.md"
+    },
+    {
+      "id": "PF-W08-T05",
+      "wave": "W08",
+      "number": 5,
+      "title": "Template and adoption mutation assurance",
+      "depends_on": [
+        "PF-W08-T04"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W08_templates_and_safe_adoption/PF-W08-T05.md"
+    },
+    {
+      "id": "PF-W09-T01",
+      "wave": "W09",
+      "number": 1,
+      "title": "Discover `eprocesses` baseline and change budget",
+      "depends_on": [
+        "PF-W05-T03",
+        "PF-W08-T03"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T01.md"
+    },
+    {
+      "id": "PF-W09-T02",
+      "wave": "W09",
+      "number": 2,
+      "title": "Qualify first `eprocesses` candidate",
+      "depends_on": [
+        "PF-W09-T01",
+        "PF-W07-T05"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T02.md"
+    },
+    {
+      "id": "PF-W09-T03",
+      "wave": "W09",
+      "number": 3,
+      "title": "Discover ExactCIs current release/export baseline",
+      "depends_on": [
+        "PF-W09-T02"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T03.md"
+    },
+    {
+      "id": "PF-W09-T04",
+      "wave": "W09",
+      "number": 4,
+      "title": "Qualify ExactCIs artifact without changing statistics",
+      "depends_on": [
+        "PF-W09-T03"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T04.md"
+    },
+    {
+      "id": "PF-W09-T05",
+      "wave": "W09",
+      "number": 5,
+      "title": "Independent cross-pilot review and acceptance",
+      "depends_on": [
+        "PF-W09-T04",
+        "PF-W08-T05"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W09_two_adopter_pilots_and_sign_off/PF-W09-T05.md"
+    },
+    {
+      "id": "PF-W10-T01",
+      "wave": "W10",
+      "number": 1,
+      "title": "PkgFlight self-hosted qualification",
+      "depends_on": [
+        "PF-W09-T05"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W10_self_host_harden_and_release_decision/PF-W10-T01.md"
+    },
+    {
+      "id": "PF-W10-T02",
+      "wave": "W10",
+      "number": 2,
+      "title": "Documentation, support matrix and operational freeze",
+      "depends_on": [
+        "PF-W10-T01"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W10_self_host_harden_and_release_decision/PF-W10-T02.md"
+    },
+    {
+      "id": "PF-W10-T03",
+      "wave": "W10",
+      "number": 3,
+      "title": "Threat-model retest and protected v1 release decision",
+      "depends_on": [
+        "PF-W10-T02"
+      ],
+      "status": "not-started",
+      "size": "S",
+      "type": "implementation",
+      "path": "tasks/W10_self_host_harden_and_release_decision/PF-W10-T03.md"
+    }
+  ]
+}

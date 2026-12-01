@@ -1,0 +1,37 @@
+# SYNTACTIC EXAMPLE ONLY — not proof of a released package
+schema_version = "pkgflight-config/v1"
+
+[project]
+distribution = "examplepkg"
+import_targets = ["examplepkg"]
+supported_python = ["3.11", "3.12", "3.13"]
+
+[policy]
+profile = "pure-python"
+extra_required_gates = []
+warnings_as_errors = true
+
+[[checks.commands]]
+id = "unit-tests"
+argv = ["python", "-m", "pytest", "-q"]
+timeout_seconds = 600
+required = true
+
+[[checks.commands]]
+id = "static-check"
+argv = ["python", "-m", "compileall", "-q", "src/examplepkg"]
+timeout_seconds = 120
+required = true
+
+[artifacts]
+required_files = ["examplepkg/__init__.py"]
+forbidden_globs = ["**/.env", "**/__pycache__/**", "**/.pytest_cache/**", "**/.git/**"]
+max_archive_bytes = 104857600
+max_expanded_bytes = 262144000
+max_members = 10000
+
+[release]
+tag_template = "v{version}"
+test_index = "testpypi"
+production_index = "pypi"
+require_human_approval = true
