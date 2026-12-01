@@ -22,7 +22,7 @@ def git(project, *args):
     subprocess.run(["git", "-C", str(project), *args], check=True, capture_output=True, timeout=15)
 
 
-def create_policy(project, commands):
+def create_policy(project, commands, version="0.2.0"):
     config = project / "pkgflight.toml"
     raw = config.read_text().replace("inspection-only", "pure-python")
     command_entries = []
@@ -35,7 +35,7 @@ def create_policy(project, commands):
     git(project, "add", "--", "pkgflight.toml")
     git(project, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
         "commit", "-m", "reviewed source checks")
-    git(project, "tag", "v0.2.0")
+    git(project, "tag", f"v{version}")
 
 
 @pytest.fixture
