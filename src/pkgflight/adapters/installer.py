@@ -22,7 +22,7 @@ from ..config import load_repository_policy
 from ..gates.artifacts import DistributionMetadata, _requirements, reconcile_metadata
 from ..gates.evaluate import GateFact, GateReason
 from ..gates.source import SOURCE_PYTHON_MATRIX, digest_bytes, source_json_bytes
-from ..types import GateId, GateStatus
+from ..types import GateId, GateStatus, require_digest
 from .builder import ArtifactFile, BuildReceipt, offline_environment, snapshot_wheelhouse
 from .runner import OutputLimit, run_process
 
@@ -107,17 +107,32 @@ class InstallQualification:
     pip_version: str
     declared_extras: tuple[str, ...]
     observations: tuple[InstallReceipt, ...]
+    scripts: tuple[str, ...]
+
+    def completed(self, observation: InstallReceipt) -> bool:
+        expected = ("venv", "install", "pip_check", "import", *(f"cli:{name}" for name in self.scripts))
+        if (not observation.passed or observation.installed is None or not observation.installed.imports
+                or tuple(step.step for step in observation.steps) != expected):
+            return False
+        try:
+            return all(step.result == "passed" and type(step.exit_code) is int and step.exit_code == 0
+                       and require_digest(step.stdout_sha256) and require_digest(step.stderr_sha256)
+                       for step in observation.steps)
+        except ValueError:
+            return False
 
     def facts(self) -> dict[GateId, GateFact]:
         results = {}
+        evidence = (digest_bytes(source_json_bytes(asdict(self))),)
         for kind, gate in (("wheel", GateId.G08), ("sdist", GateId.G09)):
-            base = next(item for item in self.observations if item.kind == kind and item.extra is None)
+            base = [item for item in self.observations if item.kind == kind and item.extra is None]
+            passed = len(base) == 1 and self.completed(base[0])
             results[gate] = GateFact(
-                GateStatus.PASS if base.passed else GateStatus.FAIL,
-                GateReason.OK if base.passed else GateReason.INSTALLED_ARTIFACT_FAILED,
-                f"{kind} install, import, CLI and dependency checks passed." if base.passed else
-                f"{kind} verification refused at {base.result}.",
-                (digest_bytes(source_json_bytes(asdict(self))),),
+                GateStatus.PASS if passed else GateStatus.FAIL,
+                GateReason.OK if passed else GateReason.INSTALLED_ARTIFACT_FAILED,
+                f"{kind} install, import, CLI and dependency checks passed." if passed else
+                f"{kind} lacks complete passing install, import, CLI and dependency evidence.",
+                evidence,
             )
         return results
 
@@ -246,7 +261,7 @@ def verify_installs(
                     base_passed = receipt.passed
                 receipts.append(receipt)
     return InstallQualification(build.subject_sha256, python_version, platform.platform(), metadata.version("pip"),
-                                extras, tuple(receipts))
+                                extras, tuple(receipts), scripts)
 
 
 def matrix_fact(required: Iterable[str], build: BuildReceipt, reports: Iterable[InstallQualification]) -> GateFact:
@@ -258,7 +273,7 @@ def matrix_fact(required: Iterable[str], build: BuildReceipt, reports: Iterable[
     evidence = set()
     kinds = {"wheel": build.wheel.sha256, "sdist": build.sdist.sha256}
     valid = bool(required_cells) and required_cells.issubset(pins)
-    extras = None
+    scope = None
     for receipt in reports:
         cell = receipt.python.rsplit(".", 1)[0]
         if (cell not in required_cells or pins.get(cell) != receipt.python or cell in seen
@@ -266,13 +281,13 @@ def matrix_fact(required: Iterable[str], build: BuildReceipt, reports: Iterable[
             valid = False
             continue
         seen.add(cell)
-        if extras is None:
-            extras = receipt.declared_extras
-        expected = {(kind, extra) for kind in kinds for extra in (None, *extras)}
+        if scope is None:
+            scope = (receipt.declared_extras, receipt.scripts)
+        expected = {(kind, extra) for kind in kinds for extra in (None, *scope[0])}
         items = receipt.observations
-        if (receipt.declared_extras == extras and len(items) == len(expected)
+        if ((receipt.declared_extras, receipt.scripts) == scope and len(items) == len(expected)
                 and {(item.kind, item.extra) for item in items} == expected
-                and all(item.passed and item.installed is not None and kinds.get(item.kind) == item.artifact_sha256
+                and all(receipt.completed(item) and kinds.get(item.kind) == item.artifact_sha256
                         for item in items)):
             accepted.add(cell)
         evidence.add(digest_bytes(source_json_bytes(asdict(receipt))))

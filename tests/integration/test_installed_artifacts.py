@@ -45,6 +45,12 @@ def test_wheel_and_sdist_are_run_in_separate_clean_environments(clean_build, art
     assert matrix_fact((cell,), build, (reports,)).status is GateStatus.PASS
     assert matrix_fact(("3.11", "3.12", "3.13"), build, (reports,)).status is GateStatus.FAIL
     assert matrix_fact((cell,), replace(build, wheel=build.sdist), (reports,)).status is GateStatus.FAIL
+    for required_step in ("import", "cli:fixture-demo"):
+        wheel, sdist = reports.observations
+        reduced = replace(wheel, steps=tuple(step for step in wheel.steps if step.step != required_step))
+        missing = replace(reports, observations=(reduced, sdist))
+        assert missing.facts()[GateId.G08].status is GateStatus.FAIL
+        assert matrix_fact((cell,), build, (missing,)).status is GateStatus.FAIL
     with pytest.raises(InstallError, match="install_not_approved"):
         verify_installs(root, build, artifact_wheelhouse, approved=False)
 
