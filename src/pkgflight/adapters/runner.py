@@ -97,7 +97,7 @@ class CommandObservation:
         )
 
 
-class _OutputLimit(Exception):
+class OutputLimit(Exception):
     pass
 
 
@@ -164,7 +164,7 @@ def _read_process(
                         continue
                     buffer = buffers[key.data]
                     if len(buffer) + len(chunk) > maximum:
-                        raise _OutputLimit(key.data)
+                        raise OutputLimit(key.data)
                     buffer.extend(chunk)
         _observe_exit(process.pid, deadline)
         _kill_group(process, leader_exited=True)
@@ -174,6 +174,17 @@ def _read_process(
     except BaseException:
         _kill_group(process)
         raise
+
+
+def run_process(
+    argv: tuple[str, ...], cwd: Path, env: Mapping[str, str], *, deadline: float, max_output_bytes: int,
+) -> tuple[dict[str, bytearray], int]:
+    """Run a trusted explicit argv with the common bounded process-group cleanup."""
+    with subprocess.Popen(
+        argv, cwd=cwd, env=env, shell=False, stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True, close_fds=True,
+    ) as process:
+        return _read_process(process, deadline, max_output_bytes)
 
 
 def _redact(buffer: bytearray, environment: Mapping[str, str]) -> str:
@@ -226,16 +237,12 @@ def run_check(
     env.update(PATH=path_env, PYTHONNOUSERSITE="1", PYTHONDONTWRITEBYTECODE="1", PIP_NO_INDEX="1")
     start = monotonic()
     try:
-        with subprocess.Popen(
-            [binary, *command.argv[1:]], cwd=origin, env=env, shell=False,
-            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            start_new_session=True, close_fds=True,
-        ) as process:
-            buffers, code = _read_process(process, start + command.timeout_seconds, max_output_bytes)
+        buffers, code = run_process((binary, *command.argv[1:]), origin, env,
+                                    deadline=start + command.timeout_seconds, max_output_bytes=max_output_bytes)
     except (TimeoutError, subprocess.TimeoutExpired):
         return CommandObservation(command, GateStatus.ERROR, GateReason.COMMAND_TIMEOUT,
                                   duration_ms=int((monotonic() - start) * 1000))
-    except _OutputLimit as error:
+    except OutputLimit as error:
         return CommandObservation(command, GateStatus.ERROR, GateReason.OUTPUT_LIMIT,
                                   truncated_stream=error.args[0], duration_ms=int((monotonic() - start) * 1000))
     except OSError:

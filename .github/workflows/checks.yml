@@ -38,7 +38,9 @@ jobs:
       - name: Run source tests and independent goldens
         env:
           PYTHONPATH: src
-        run: python -m pytest -q tests
+        run: |
+          export PKGFLIGHT_TEST_WHEELHOUSE="$RUNNER_TEMP/wheels"
+          python -m pytest -q tests
       - name: Build and test installed packages offline
         env:
           PIP_NO_INDEX: "1"

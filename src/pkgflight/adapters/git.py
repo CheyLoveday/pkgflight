@@ -210,13 +210,14 @@ def inspect_git(root: Path, expected_tag: str | None) -> GitFacts:
     )
 
 
-def copy_committed_source(root: Path, commit: str, destination: Path) -> None:
+def copy_committed_source(root: Path, commit: str, destination: Path) -> str:
     """Copy exact regular blob bytes from a reviewed commit into a fresh directory."""
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise GitObservationError("source snapshot requires an exact Git SHA")
     git = _Git(root.resolve(strict=True))
     entries = {}
-    for item in _nul_items(git.run("ls-tree", "-r", "-z", "--full-tree", commit)):
+    tree = git.run("ls-tree", "-r", "-z", "--full-tree", commit)
+    for item in _nul_items(tree):
         metadata, raw_path = item.split(b"\t", 1)
         mode, kind, digest = metadata.split(b" ")
         path = _path(raw_path)
@@ -244,3 +245,5 @@ def copy_committed_source(root: Path, commit: str, destination: Path) -> None:
             stream.write(blob)
         target.chmod(0o700 if mode == b"100755" else 0o600)
         available -= len(blob)
+    assert tree is not None
+    return "sha256:" + hashlib.sha256(tree).hexdigest()
