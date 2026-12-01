@@ -128,7 +128,15 @@ def assess_source(inventory: InventoryV1, config: LoadedPolicyV1) -> SourceAsses
     }
     subject = digest_bytes(source_json_bytes(source_binding))
     unsafe, path_error = _unsafe_paths(inventory, config)
-    path_reason = GateReason.UNSAFE_SOURCE_PATH if unsafe or path_error else GateReason.OK
+    if unsafe or path_error:
+        path_reason = GateReason.UNSAFE_SOURCE_PATH
+        path_summary = "Unsafe source paths were observed."
+    elif inventory.commit is None:
+        path_reason = GateReason.SOURCE_UNRESOLVED
+        path_summary = "An exact source inventory is required."
+    else:
+        path_reason = GateReason.OK
+        path_summary = "Source paths passed lexical and recorded filesystem checks."
     project = config.policy.settings["project"]
     return SourceAssessment(subject, (
         _evidence(subject, GateId.G00, source_binding | {"config_path": config.config_path},
@@ -147,6 +155,5 @@ def assess_source(inventory: InventoryV1, config: LoadedPolicyV1) -> SourceAsses
         _evidence(subject, GateId.G03, {
             "tracked_paths": list(inventory.tracked_paths), "unsafe_paths": list(unsafe),
             "path_validation_error": path_error,
-        }, path_reason, "Unsafe source paths were observed." if path_reason is not GateReason.OK
-           else "Source paths passed lexical and recorded filesystem checks."),
+        }, path_reason, path_summary),
     ))
