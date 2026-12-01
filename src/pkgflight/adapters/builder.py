@@ -15,7 +15,7 @@ from packaging.utils import canonicalize_name, parse_wheel_filename
 from packaging.version import Version
 
 from ..checks import CheckContext, from_static
-from ..config import load_repository_policy
+from ..config import QualificationStage, load_repository_policy
 from ..gates.profiles import backend_distribution
 from ..gates.source import digest_bytes
 from ..inventory import inspect_project
@@ -79,7 +79,8 @@ def _source(root: Path, report: dict) -> CheckContext:
         decision = recheck_report(report, context.config, context.source, context.profile)
     except (OSError, RuntimeError, ValueError, PkgFlightError) as error:
         raise BuildError("source_unqualified_or_changed") from error
-    if context.inventory.commit is None or decision.status is not DecisionStatus.QUALIFIED:
+    if (context.profile.stage is not QualificationStage.SOURCE or context.inventory.commit is None
+            or decision.status is not DecisionStatus.QUALIFIED):
         raise BuildError("source_unqualified_or_changed")
     return context
 
