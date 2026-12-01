@@ -31,6 +31,12 @@ class CheckContext:
     source: SourceAssessment
 
 
+@dataclass(frozen=True, slots=True)
+class ApprovedPlan:
+    context: CheckContext
+    content: bytes
+
+
 def from_static(root: Path, inventory: InventoryV1, policy: LoadedPolicyV1) -> CheckContext:
     profile = plan_profile(policy.policy, inventory)
     source = assess_source(inventory, policy, profile.block_reason)
@@ -128,15 +134,20 @@ def _run_commands(context: CheckContext) -> tuple[CommandObservation, ...]:
     return tuple(observations)
 
 
-def execute_plan(repo: Path, plan: Path, approval: str | None) -> dict:
+def approve_plan(repo: Path, plan: Path, approval: str | None) -> ApprovedPlan:
     approved = _read_approval(plan, approval)
     context = _context(repo)
     if approved != _plan_bytes(plan_document(context)):
         raise PkgFlightError(ErrorCode.EVIDENCE_INVALID, "Plan no longer matches the observed source and policy.")
     if context.profile.stage is not QualificationStage.SOURCE:
         raise PkgFlightError(ErrorCode.POLICY_BLOCKED, "The inspection-only profile cannot run checks.")
+    return ApprovedPlan(context, approved)
+
+
+def execute_plan(approved: ApprovedPlan) -> dict:
+    context = approved.context
     observations = _run_commands(context)
-    if observations and approved != _plan_bytes(plan_document(_context(repo))):
+    if observations and approved.content != _plan_bytes(plan_document(_context(context.root))):
         raise PkgFlightError(ErrorCode.EVIDENCE_INVALID, "Source or policy changed during approved checks.")
     return build_report(context, observations)
 

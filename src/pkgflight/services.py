@@ -82,10 +82,10 @@ def check_plan(args: Namespace) -> CommandResult:
 
 
 def check_source(args: Namespace) -> CommandResult:
-    from .checks import execute_plan
+    from .checks import approve_plan, execute_plan
     from .paths import UnsafePathError, create_output_directory
 
-    document = execute_plan(args.repo, args.plan, args.plan_digest)
+    approved = approve_plan(args.repo, args.plan, args.plan_digest)
     try:
         create_output_directory(args.output, args.repo, allow_empty=args.replace_output)
     except FileExistsError as error:
@@ -96,6 +96,7 @@ def check_source(args: Namespace) -> CommandResult:
         raise PkgFlightError(
             ErrorCode.EXECUTION_FAILED, "Cannot create the report directory. Use a physical, writable output path.",
         ) from error
+    document = execute_plan(approved)
     _emit_file(args, args.output / "check.json", (reports.json_text(document) + "\n").encode("utf-8"), replace=False)
     status = DecisionStatus(document["decision"]["status"])
     return CommandResult(reports.check_text(document), document, _DECISION_EXITS[status])

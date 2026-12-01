@@ -125,6 +125,28 @@ def test_plan_approval_and_changed_source_fail_before_outputs(reviewed_project, 
     assert not output.exists()
 
 
+def test_unusable_output_refuses_before_executing_reviewed_command(fixture_repo, tmp_path, capsys):
+    project = fixture_repo()
+    marker = tmp_path / "command-ran"
+    command = "from pathlib import Path; import sys; Path(sys.argv[1]).touch()"
+    create_policy(project, (("unit-tests", ["python", "-c", command, str(marker)], True),))
+    plan = tmp_path / "plan.json"
+    approval = make_plan(project, plan, capsys)
+    output = tmp_path / "existing"
+    output.mkdir()
+    keep = output / "keep"
+    keep.write_text("unchanged")
+    args = ["check", "--repo", str(project), "--plan", str(plan), "--plan-digest", approval,
+            "--output", str(output), "--replace-output", "--format=json"]
+    assert main(args) == 2
+    assert json.loads(capsys.readouterr().out)["error"]["code"] == "POLICY_BLOCKED"
+    assert not marker.exists()
+    assert keep.read_text() == "unchanged"
+    keep.unlink()
+    assert main(args) == 0
+    assert marker.exists() and (output / "check.json").is_file()
+
+
 def test_doctor_lists_unrun_checks_without_running_them(reviewed_project, capsys):
     assert main(["doctor", "--repo", str(reviewed_project), "--format=json"]) == 0
     report = json.loads(capsys.readouterr().out)
