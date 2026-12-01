@@ -1,0 +1,127 @@
+"""Root-anchored path checks and atomic report writes on POSIX."""
+
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
+import os
+from pathlib import Path
+import stat
+from typing import BinaryIO
+from uuid import uuid4
+
+from .types import normalize_repo_path
+
+
+MAX_PATH_DEPTH = 64
+
+
+class UnsafePathError(ValueError):
+    """The supplied path crosses a boundary or has an ambiguous spelling."""
+
+
+def relative_parts(value: str) -> tuple[str, ...]:
+    try:
+        parts = tuple(normalize_repo_path(value).split("/"))
+    except ValueError as error:
+        raise UnsafePathError(str(error)) from error
+    if len(parts) > MAX_PATH_DEPTH:
+        raise UnsafePathError("path exceeds the maximum depth")
+    return parts
+
+
+def validate_paths(values: Iterable[str], *, portable: bool = True) -> tuple[str, ...]:
+    paths: set[str] = set()
+    folded_prefixes: dict[str, str] = {}
+    for value in values:
+        parts = relative_parts(value)
+        if value in paths:
+            raise UnsafePathError("duplicate path")
+        paths.add(value)
+        if portable:
+            prefix = ""
+            for component in parts:
+                prefix = f"{prefix}/{component}" if prefix else component
+                if folded_prefixes.setdefault(prefix.casefold(), prefix) != prefix:
+                    raise UnsafePathError("case-folded path collision")
+    return tuple(sorted(paths))
+
+
+@contextmanager
+def _directory(absolute: Path, tail: tuple[str, ...] = ()) -> Iterator[int]:
+    if not absolute.is_absolute():
+        raise ValueError("the filesystem root must be absolute")
+    if os.name != "posix" or not hasattr(os, "O_NOFOLLOW") or os.open not in os.supports_dir_fd:
+        raise UnsafePathError("this platform cannot enforce no-follow traversal")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    descriptor = os.open(absolute.anchor, flags)
+    try:
+        for part in (*absolute.parts[1:], *tail):
+            child = os.open(part, flags, dir_fd=descriptor)
+            os.close(descriptor)
+            descriptor = child
+        yield descriptor
+    finally:
+        os.close(descriptor)
+
+
+@contextmanager
+def open_regular(root: Path, relative: str) -> Iterator[BinaryIO]:
+    """Open one regular file through pinned, no-follow parent directories."""
+    parts = relative_parts(relative)
+    with _directory(root.resolve(strict=True), parts[:-1]) as directory:
+        descriptor = os.open(
+            parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory,
+        )
+        with os.fdopen(descriptor, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise UnsafePathError("expected an unaliased regular file")
+            yield stream
+
+
+def read_bytes(root: Path, relative: str, *, max_bytes: int) -> bytes:
+    if max_bytes < 1:
+        raise ValueError("read limit must be positive")
+    with open_regular(root, relative) as stream:
+        content = stream.read(max_bytes + 1)
+    if len(content) > max_bytes:
+        raise UnsafePathError("file exceeds the read limit")
+    return content
+
+
+def write_output(output: Path, source_root: Path, content: bytes, *, replace: bool = False) -> None:
+    """Publish a regular report atomically outside the supplied project root."""
+    output = Path(os.path.abspath(output))
+    relative_parts(output.name)
+    source = source_root.resolve(strict=True)
+    if output.is_relative_to(source):
+        raise UnsafePathError("output must be outside the source tree")
+    with _directory(output.parent) as directory:
+        if replace:
+            try:
+                existing = os.stat(output.name, dir_fd=directory, follow_symlinks=False)
+            except FileNotFoundError:
+                existing = None
+            if existing is not None and (
+                not stat.S_ISREG(existing.st_mode) or existing.st_nlink != 1
+            ):
+                raise UnsafePathError("replacement requires an unaliased regular file")
+        temporary = f".pkgflight-{uuid4().hex}.tmp"
+        descriptor = os.open(
+            temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+            0o600, dir_fd=directory,
+        )
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(content)
+                stream.flush()
+                os.fsync(stream.fileno())
+            if replace:
+                os.replace(temporary, output.name, src_dir_fd=directory, dst_dir_fd=directory)
+            else:
+                os.link(temporary, output.name, src_dir_fd=directory, dst_dir_fd=directory,
+                        follow_symlinks=False)
+        finally:
+            try:
+                os.unlink(temporary, dir_fd=directory)
+            except FileNotFoundError:
+                pass
