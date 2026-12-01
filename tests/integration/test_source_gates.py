@@ -98,3 +98,13 @@ def test_source_interpreter_pins_match_hosted_matrix():
     workflow = Path(__file__).resolve().parents[2] / ".github/workflows/checks.yml"
     expected = "python: [" + ", ".join(f'"{version}"' for version in SOURCE_PYTHON_MATRIX) + "]"
     assert any(line.strip() == expected for line in workflow.read_text().splitlines())
+
+
+def test_unresolved_git_cannot_pass_source_path_gate(fixture_repo, tmp_path):
+    project = fixture_repo()
+    standalone = tmp_path / "unversioned"
+    standalone.mkdir()
+    for name in ("pyproject.toml", "pkgflight.toml"):
+        (standalone / name).write_bytes((project / name).read_bytes())
+    fact = assess(standalone).facts()[GateId.G03]
+    assert fact.status is GateStatus.FAIL and fact.reason is GateReason.SOURCE_UNRESOLVED
