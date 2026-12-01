@@ -47,17 +47,17 @@ def test_cli_help_snapshot(monkeypatch, capsys):
 
 
 def test_unimplemented_json_error_envelope(capsys):
-    assert cli.main(["doctor", "--repo", ".", "--format", "json"]) == 4
+    assert cli.main(["verify", "--candidate", ".", "--format", "json"]) == 4
     output = capsys.readouterr()
     assert json.loads(output.out) == {
         "schema_version": "pkgflight-cli-error/v1",
         "exit_code": 4,
         "error": {
-            "code": "NOT_IMPLEMENTED", "message": "doctor is not available yet.",
+            "code": "NOT_IMPLEMENTED", "message": "verify is not available yet.",
             "gate_id": None, "candidate_id": None, "hint": None,
         },
     }
-    assert output.err == "NOT_IMPLEMENTED: doctor is not available yet.\n"
+    assert output.err == "NOT_IMPLEMENTED: verify is not available yet.\n"
 
 
 @pytest.mark.parametrize("args", [

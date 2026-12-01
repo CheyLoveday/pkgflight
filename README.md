@@ -1,16 +1,20 @@
 # PkgFlight development workspace
 
-PkgFlight is being developed to qualify pure-Python packages and carry the same verified distribution files through protected publication. The first development checkpoint provides an installable starter package and version reporting.
+PkgFlight is being developed to qualify pure-Python packages and carry the same verified distribution files through protected publication. The current local build provides read-only repository inspection and configuration diagnostics.
 
 ```sh
 python -m pip install .
 pkgflight --version
 python -m pkgflight --version
+pkgflight inspect --repo path/to/project --format json
+pkgflight doctor --repo path/to/project --format json
 ```
+
+`inspect` reads metadata and Git facts. `doctor` also validates `pkgflight.toml` and reports the policy digests. Both report static findings and leave release qualification pending.
 
 ## Start here
 
-- [Implementation plan](IMPLEMENTATION_PLAN.md) and [development contract](registers/CONTRACT_FREEZE.md).
+- [Current development receipts](registers/DEVELOPMENT_STATUS.md), [implementation plan](IMPLEMENTATION_PLAN.md) and [development contract](registers/CONTRACT_FREEZE.md).
 - [Original design bundle](docs/design/PkgFlight_Dev_Bundle_20261104/README.md). Read the [product contract](docs/design/PkgFlight_Dev_Bundle_20261104/spec/01_PRODUCT_CONTRACT.md) for scope and the [architecture](docs/design/PkgFlight_Dev_Bundle_20261104/spec/02_ARCHITECTURE.md) for proposed code boundaries.
 - [Wave checkpoints](docs/design/PkgFlight_Dev_Bundle_20261104/WAVES.md), [task tickets](docs/design/PkgFlight_Dev_Bundle_20261104/TASK_INDEX.md), and [acceptance tests](docs/design/PkgFlight_Dev_Bundle_20261104/ACCEPTANCE_TRACEABILITY.md).
 

@@ -1,0 +1,27 @@
+schema_version = "pkgflight-config/v1"
+
+[project]
+distribution = "fixture-demo"
+import_targets = ["fixture_demo"]
+supported_python = ["3.11", "3.12", "3.13"]
+
+[policy]
+profile = "inspection-only"
+extra_required_gates = []
+warnings_as_errors = true
+
+[checks]
+commands = []
+
+[artifacts]
+required_files = ["fixture_demo/__init__.py"]
+forbidden_globs = ["**/.env", "**/__pycache__/**"]
+max_archive_bytes = 1048576
+max_expanded_bytes = 2097152
+max_members = 100
+
+[release]
+tag_template = "v{version}"
+test_index = "testpypi"
+production_index = "pypi"
+require_human_approval = true

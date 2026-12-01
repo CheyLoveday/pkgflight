@@ -4,7 +4,7 @@ Updated 1 December 2026. The target is an installed CLI that can inspect a pure-
 
 ## W00 source authority
 
-**Next ticket: `PF-W00-T01`.** Initial discovery has run. The ticket remains open pending an authoritative source inventory or a documented access blocker.
+At the design intake, `PF-W00-T01` was the first ticket. See the [development receipts](registers/DEVELOPMENT_STATUS.md) for the approved local target, implementation progress and next checkpoint. The inventory checks below describe the dated intake.
 
 | Ticket | Planned outputs in the selected implementation repository | Acceptance and dependency |
 | --- | --- | --- |

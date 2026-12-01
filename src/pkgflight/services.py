@@ -6,7 +6,8 @@ from importlib.util import find_spec
 import os
 import stat
 
-from .types import ErrorCode, PkgFlightError
+from . import reports
+from .types import ErrorCode, FindingV1, PkgFlightError
 
 
 @dataclass(frozen=True)
@@ -40,11 +41,59 @@ def unimplemented(args: Namespace) -> CommandResult:
 
 
 def inspect_project(args: Namespace) -> CommandResult:
-    return unimplemented(args)
+    return _static_inspection(args, load_config=False)
 
 
 def doctor(args: Namespace) -> CommandResult:
-    return unimplemented(args)
+    return _static_inspection(args, load_config=True)
+
+
+def _static_inspection(args: Namespace, *, load_config: bool) -> CommandResult:
+    from .inventory import inspect_project as observe_project
+    from .paths import UnsafePathError, open_regular, validate_paths, write_output
+
+    inventory = observe_project(args.repo)
+    path_findings = [
+        finding for finding in inventory.findings
+        if finding.code is ErrorCode.SOURCE_UNRESOLVED and finding.path is not None
+    ]
+    try:
+        validate_paths(set(inventory.tracked_paths + inventory.changed_paths + inventory.untracked_paths))
+    except UnsafePathError as error:
+        path_findings.append(FindingV1(ErrorCode.SOURCE_UNRESOLVED, str(error)))
+    for path in inventory.untracked_paths:
+        try:
+            with open_regular(args.repo, path):
+                pass
+        except (OSError, UnsafePathError):
+            path_findings.append(FindingV1(
+                ErrorCode.SOURCE_UNRESOLVED, "Untracked path cannot be inspected safely.", path,
+            ))
+
+    policy = config_error = None
+    if load_config:
+        from .config import load_repository_policy
+
+        try:
+            policy = load_repository_policy(args.repo, args.config)
+        except PkgFlightError as error:
+            config_error = error
+    document, exit_code = reports.static_document(
+        args.command, inventory, policy, config_error, tuple(path_findings),
+    )
+    text = reports.static_text(document)
+    output = getattr(args, "output", None)
+    if output is not None:
+        rendered = reports.json_text(document) if args.format == "json" else text
+        try:
+            write_output(output, args.repo, (rendered + "\n").encode("utf-8"), replace=args.replace_output)
+        except FileExistsError as error:
+            raise PkgFlightError(ErrorCode.POLICY_BLOCKED, "Output already exists.") from error
+        except UnsafePathError as error:
+            raise PkgFlightError(ErrorCode.AUTHORITY_MISSING, "Output crosses a protected path boundary.") from error
+        except OSError as error:
+            raise PkgFlightError(ErrorCode.EXECUTION_FAILED, "Cannot write the requested report.") from error
+    return CommandResult(text, document, exit_code)
 
 
 def template_command(args: Namespace) -> CommandResult:

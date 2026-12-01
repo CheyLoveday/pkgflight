@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import sys
 
-from . import __version__, services
+from . import __version__, reports, services
 from .types import ErrorCode, PkgFlightError, PolicyProfile
 
 
@@ -184,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
             if stray_output.getvalue():
                 raise PkgFlightError(ErrorCode.EXECUTION_FAILED, "Unexpected service stdout.")
             try:
-                answer = json.dumps(result.document, sort_keys=True, allow_nan=False)
+                answer = reports.json_text(result.document)
             except (TypeError, ValueError) as error:
                 raise PkgFlightError(ErrorCode.EXECUTION_FAILED, "Invalid service JSON.") from error
             print(answer)
