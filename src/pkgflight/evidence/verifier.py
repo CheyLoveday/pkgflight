@@ -14,7 +14,7 @@ from packaging.utils import canonicalize_name, parse_sdist_filename, parse_wheel
 from ..adapters.archives import inspect_archive_bytes
 from ..adapters.runner import CheckCommand
 from ..config import MAX_CONFIG_BYTES, QualificationStage, load_policy, required_gates, resolved_policy_bytes
-from ..gates.artifacts import _entry_points, _read_distribution
+from ..gates.artifacts import _entry_points, _filename_tags, _read_distribution
 from ..gates.profiles import ProfilePlan, assess_commands, backend_distribution
 from ..gates.registry import RULES
 from ..gates.source import SOURCE_PYTHON_MATRIX
@@ -212,19 +212,27 @@ def _build_records(records: dict, subject: dict, artifacts: dict) -> None:
             "build_artifact_evidence", "G06")
 
 
-def _artifact_records(reader: _BundleReader, subject: dict, policy, record: dict) -> tuple[dict, tuple, tuple]:
+def _artifact_bytes(reader: _BundleReader, subject: dict, policy) -> dict:
+    limit = min(policy.settings["artifacts"]["max_archive_bytes"], MAX_SEALED_ARTIFACT_BYTES)
+    artifacts = {}
+    for item in subject["artifacts"]:
+        data = reader.read(item["path"], limit)
+        _expect((len(data), digest(data)) == (item["size_bytes"], item["sha256"]), "artifact_digest", item["path"])
+        artifacts[item["role"]] = item, data
+    return artifacts
+
+
+def _artifact_records(artifacts: dict, subject: dict, policy, record: dict) -> tuple[dict, tuple, tuple]:
     distribution = subject["distribution"]
     scripts, extras = (), ()
     hashes = {}
-    for item in subject["artifacts"]:
-        kind, filename = item["role"], item["filename"]
+    for kind, (item, data) in artifacts.items():
+        filename = item["filename"]
         parser = parse_wheel_filename if kind == "wheel" else parse_sdist_filename
         name, version, *_ = parser(filename)
         _expect((name, str(version)) == (distribution["name"], distribution["version"]),
                 "artifact_identity", item["path"])
         settings = policy.settings["artifacts"]
-        data = reader.read(item["path"], min(settings["max_archive_bytes"], MAX_SEALED_ARTIFACT_BYTES))
-        _expect((len(data), digest(data)) == (item["size_bytes"], item["sha256"]), "artifact_digest", item["path"])
         hashes[kind] = item["sha256"]
         archive = inspect_archive_bytes(data, filename, kind, settings)
         _expect(archive.passed, "unsafe_archive", item["path"])
@@ -235,6 +243,9 @@ def _artifact_records(reader: _BundleReader, subject: dict, policy, record: dict
                 == (distribution["name"], distribution["version"], distribution["requires_python"])
                 and json.loads(json.dumps(asdict(measured))) == record[kind], "built_metadata_evidence", kind)
         if kind == "wheel":
+            wheel_metadata = members[f"{archive.metadata_root}/WHEEL"]
+            _expect(_filename_tags(filename, wheel_metadata, policy.settings["project"]["supported_python"])
+                    == (distribution["name"], distribution["version"]), "wheel_tag_evidence", item["path"])
             raw = members.get(f"{archive.metadata_root}/entry_points.txt")
             entries = _entry_points(raw)
             _expect([list(row) for row in entries] == record["entry_points"], "entry_point_evidence", "G07")
@@ -295,13 +306,6 @@ def verify_candidate(root: Path, *, expected_id: str | None = None) -> Verificat
             _expect(candidate_id(subject) == observed_id and (expected_id is None or expected_id == observed_id),
                     "candidate_id_mismatch", "candidate.json")
             paths = reader.inventory()
-            records, evidence_paths, negative = _gate_records(reader, subject)
-            expected = {"candidate.json", CONFIG_PATH, POLICY_PATH, SEAL_PATH, *evidence_paths,
-                        *(item["path"] for item in subject["artifacts"])}
-            sealed_paths = {path for path in paths if not path.startswith(EVENT_DIRECTORY + "/")}
-            _expect(not sealed_paths - expected, "unexpected_bundle_file", "$")
-            if expected - sealed_paths:
-                raise MissingEvidence("missing_evidence", min(expected - sealed_paths))
             raw = reader.read(CONFIG_PATH, MAX_CONFIG_BYTES)
             resolved = reader.read(POLICY_PATH)
             policy = load_policy(raw)
@@ -317,10 +321,18 @@ def verify_candidate(root: Path, *, expected_id: str | None = None) -> Verificat
                     and source["tag"] == "v" + distribution["version"], "policy_or_source_binding", POLICY_PATH)
             seal = read_json(reader.read(SEAL_PATH), require_canonical=True)
             _expect(seal == seal_witness(manifest), "seal_witness_mismatch", SEAL_PATH)
+            artifacts = _artifact_bytes(reader, subject, policy)
+            records, evidence_paths, negative = _gate_records(reader, subject)
+            expected = {"candidate.json", CONFIG_PATH, POLICY_PATH, SEAL_PATH, *evidence_paths,
+                        *(item["path"] for item in subject["artifacts"])}
+            sealed_paths = {path for path in paths if not path.startswith(EVENT_DIRECTORY + "/")}
+            _expect(not sealed_paths - expected, "unexpected_bundle_file", "$")
+            if expected - sealed_paths:
+                raise MissingEvidence("missing_evidence", min(expected - sealed_paths))
             if negative:
                 return VerificationResult(DecisionStatus.BLOCKED, observed_id, "negative_gate", negative[0])
             source_sha = _source_records(records, source, claim, distribution, policy)
-            roles, scripts, extras = _artifact_records(reader, subject, policy, records["G07"]["observation"])
+            roles, scripts, extras = _artifact_records(artifacts, subject, policy, records["G07"]["observation"])
             _build_records(records, subject, roles)
             _matrix(records, source_sha, roles, scripts, extras, distribution, policy)
     except (FileNotFoundError, MissingEvidence) as error:
