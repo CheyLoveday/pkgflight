@@ -5,7 +5,9 @@ from zipfile import ZipFile
 import pytest
 
 from pkgflight.adapters import builder
-from pkgflight.checks import approve_plan, execute_plan, make_plan
+from pkgflight.checks import approve_plan, build_report, execute_plan, from_static, make_plan
+from pkgflight.config import load_repository_policy
+from pkgflight.inventory import inspect_project
 
 from test_check_report import create_policy, git
 
@@ -79,6 +81,18 @@ def test_failing_real_backend_leaves_no_artifacts(fixture_repo, tmp_path, artifa
         builder.build_artifacts(project, report, destination, artifact_wheelhouse, approved=True)
     assert failure.value.exit_code
     assert not destination.exists()
+
+
+def test_inspection_report_cannot_authorize_build(fixture_repo, tmp_path, artifact_wheelhouse, monkeypatch):
+    project = fixture_repo()
+    git(project, "tag", "v0.2.0")
+    context = from_static(project, inspect_project(project), load_repository_policy(project))
+    inspection = build_report(context)
+    assert inspection["decision"]["status"] == "QUALIFIED" and inspection["scope"] == "inspection"
+    monkeypatch.setattr(builder, "run_process", lambda *args, **kwargs: pytest.fail("inspection started a build"))
+    with pytest.raises(builder.BuildError, match="source_unqualified_or_changed"):
+        builder.build_artifacts(project, inspection, tmp_path / "artifacts", artifact_wheelhouse, approved=True)
+    assert not (tmp_path / "artifacts").exists()
 
 
 @pytest.mark.parametrize("files", [("first.whl",), ("first.whl", "second.tar.gz", "extra.whl")])

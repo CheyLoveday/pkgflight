@@ -119,7 +119,7 @@ PRs 1 through 5 were merged in dependency order on 1 December 2026. The review a
 
 ## PF-W04-T01 — One isolated build from exact source
 
-The build adapter requires explicit approval and a current qualified source report. It copies the reviewed Git tree, snapshots a trusted wheelhouse, checks exact declared backend pins and invokes the pinned frontend once. The receipt contains interpreter, platform, pip and backend versions, source and wheelhouse identities, argv, environment and artifact hashes. The output directory is claimed exclusively after both files are available. The public candidate command is a later ticket.
+The build adapter requires explicit approval and a current qualified source-phase report including G04. The regression test proves a qualified inspection report cannot start a build. The adapter copies the reviewed Git tree, snapshots a trusted wheelhouse, checks exact declared backend pins and invokes the pinned frontend once. The receipt contains interpreter, platform, pip and backend versions, source and wheelhouse identities, argv, environment and artifact hashes. The output directory is claimed exclusively after both files are available. The public candidate command is a later ticket.
 
 On 1 December 2026, the macOS Python 3.11.13 source suite exited 0 with 138 passes using the local CI wheelhouse. The test observed the single actual build invocation, the frontend's wheel-from-sdist path, and wheel and sdist contents. A dirty source, missing approval and an existing destination refused before the build. A real failing setuptools hook returned a nonzero exit and left no artifact output. [Build adapter](../src/pkgflight/adapters/builder.py) · [Build tests](../tests/integration/test_build.py)
 
