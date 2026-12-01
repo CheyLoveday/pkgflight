@@ -210,6 +210,35 @@ def inspect_git(root: Path, expected_tag: str | None) -> GitFacts:
     )
 
 
+def _verified_blob(git: _Git, digest: bytes, maximum: int) -> bytes:
+    blob = git.run("cat-file", "blob", digest.decode("ascii"), max_output_bytes=maximum)
+    if blob is None:
+        raise GitObservationError("Git blob was not observed")
+    computed = hashlib.sha1(f"blob {len(blob)}\0".encode("ascii"), usedforsecurity=False)
+    computed.update(blob)
+    if computed.hexdigest().encode("ascii") != digest:
+        raise GitObservationError("Git blob bytes did not match the observed object ID")
+    return blob
+
+
+def read_committed_file(root: Path, commit: str, path: str, *, max_bytes: int) -> bytes:
+    """Read an exact regular tree entry, without conversion filters."""
+    relative_parts(path)
+    if not _OBJECT_ID.fullmatch(commit.encode("ascii")) or max_bytes < 1:
+        raise GitObservationError("invalid exact Git file request")
+    git = _Git(root.resolve(strict=True))
+    rows = _nul_items(git.run("ls-tree", "-r", "-z", "--full-tree", commit, "--", f":(literal){path}"))
+    if len(rows) != 1:
+        raise GitObservationError("Git tree entry is unavailable")
+    details, raw_path = rows[0].split(b"\t", 1)
+    mode, kind, digest = details.split(b" ")
+    if _path(raw_path) != path or kind != b"blob" or mode not in {b"100644", b"100755"}:
+        raise GitObservationError("expected an exact regular Git entry")
+    if not _OBJECT_ID.fullmatch(digest):
+        raise GitObservationError("invalid Git blob identity")
+    return _verified_blob(git, digest, max_bytes)
+
+
 def copy_committed_source(root: Path, commit: str, destination: Path) -> str:
     """Copy exact regular blob bytes from a reviewed commit into a fresh directory."""
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
@@ -231,14 +260,7 @@ def copy_committed_source(root: Path, commit: str, destination: Path) -> str:
     available = MAX_TRACKED_BYTES
     for path in paths:
         mode, digest = entries[path]
-        blob = git.run("cat-file", "blob", digest.decode("ascii"),
-                       max_output_bytes=min(available, MAX_SNAPSHOT_BLOB))
-        if blob is None:
-            raise GitObservationError("Git blob was not observed")
-        computed = hashlib.sha1(f"blob {len(blob)}\0".encode("ascii"), usedforsecurity=False)
-        computed.update(blob)
-        if computed.hexdigest().encode("ascii") != digest:
-            raise GitObservationError("Git blob bytes did not match the observed object ID")
+        blob = _verified_blob(git, digest, min(available, MAX_SNAPSHOT_BLOB))
         target = destination.joinpath(*relative_parts(path))
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open("xb") as stream:

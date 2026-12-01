@@ -13,8 +13,8 @@ from pkgflight.inventory import inspect_project
 from test_check_report import create_policy, git
 
 
-def qualified_project(project, plan):
-    create_policy(project, (("unit-tests", ["python", "-c", "assert True"], True),))
+def qualified_project(project, plan, version="0.2.0"):
+    create_policy(project, (("unit-tests", ["python", "-c", "assert True"], True),), version)
     _, content = make_plan(project, None)
     plan.write_bytes(content)
     report = execute_plan(approve_plan(project, plan, "sha256:" + sha256(content).hexdigest()))
