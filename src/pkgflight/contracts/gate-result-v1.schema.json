@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pkgflight.example.invalid/contracts/gate-result-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "gate_id",
+    "rule_revision",
+    "subject_sha256",
+    "status",
+    "required",
+    "evidence_sha256",
+    "reason_code",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "pkgflight-gate/v1"
+    },
+    "gate_id": {
+      "type": "string",
+      "pattern": "^G[0-9]{2}$"
+    },
+    "rule_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "fail",
+        "warn",
+        "skip",
+        "error"
+      ]
+    },
+    "required": {
+      "type": "boolean"
+    },
+    "evidence_sha256": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      }
+    },
+    "reason_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  }
+}
