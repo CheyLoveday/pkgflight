@@ -60,6 +60,8 @@ class ArchiveReceipt:
     members: tuple[ArchiveMember, ...]
     issues: tuple[ArchiveIssue, ...]
     metadata_root: str | None
+    order: tuple[str, ...]
+    container: tuple[tuple[str, str | int], ...]
 
     @property
     def passed(self) -> bool:
@@ -79,6 +81,7 @@ class _MemberScan:
         self.paths: dict[str, bool] = {}
         self.prefixes: dict[str, str] = {}
         self.issues: list[ArchiveIssue] = []
+        self.container: tuple[tuple[str, str | int], ...] = ()
 
     def _allow(self, path: str, directory: bool) -> bool:
         try:
@@ -226,6 +229,7 @@ def _zip_data(content: bytes, archive: zipfile.ZipFile, item: zipfile.ZipInfo, d
 def _scan_zip(content: bytes, scan: _MemberScan) -> None:
     central = _zip_directory(content, scan.count_limit)
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        scan.container = (("zip_comment", digest_bytes(archive.comment)),)
         for item in archive.infolist():
             mode = (item.external_attr >> 16) if item.create_system == 3 else 0
             directory = item.is_dir()
@@ -256,6 +260,10 @@ class _TarStream:
 def _scan_tar(content: bytes, scan: _MemberScan) -> None:
     overhead = min(32 * 1024 * 1024, scan.count_limit * 2048) + _CHUNK
     with gzip.GzipFile(fileobj=io.BytesIO(content)) as compressed:
+        if len(content) < 10:
+            raise _ArchiveError("tar_structure")
+        scan.container = (("gzip_flags", content[3]), ("gzip_mtime", int.from_bytes(content[4:8], "little")),
+                          ("gzip_extra_flags", content[8]), ("gzip_os", content[9]))
         blocks = _TarStream(compressed, scan.expanded_limit + overhead)
         with tarfile.open(fileobj=blocks, mode="r|", bufsize=512) as archive:
             for index, item in enumerate(archive, 1):
@@ -365,7 +373,7 @@ def inspect_archive(artifact: ArtifactFile, kind: str, settings: Mapping) -> Arc
     except (EOFError, OSError, ValueError, RuntimeError, tarfile.TarError, zipfile.BadZipFile, zlib.error, struct.error):
         scan.issues.append(ArchiveIssue("invalid_archive"))
     return ArchiveReceipt(kind, artifact.sha256, tuple(scan.members[name] for name in sorted(scan.members)),
-                          tuple(scan.issues), root)
+                          tuple(scan.issues), root, tuple(scan.paths), scan.container)
 
 
 def inspect_pair(build: BuildReceipt, settings: Mapping) -> tuple[ArchiveReceipt, ArchiveReceipt]:

@@ -1,6 +1,6 @@
 # PkgFlight development receipts
 
-Local development uses `main` in this repository. The original design bundle and AGY inventory are dated evidence. Use Git history to resolve the full introducing SHA for each local checkpoint. Remote CI, protected registry operations and human release sign-off remain open.
+The original design bundle and AGY inventory are dated evidence. Use Git history to resolve the introducing SHA for each checkpoint. Hosted workflow results are linked to their reviewed revisions below. Protected registry operations and human release sign-off remain open.
 
 ## W00 — Local development baseline
 
@@ -143,3 +143,9 @@ On 1 December 2026, three CPython 3.11.13 integration tests exited 0 with packag
 The wheel and sdist each run in a fresh venv outside the source tree, with separate home and temporary paths and the exact wheelhouse used for the build. The receipt includes the artifact digest, interpreter, pip version, installed distribution, import path relative to venv site-packages, pip check and script smoke outcomes. Extras use separate environments and missing extra dependencies are explicit findings. A complete G10 observation requires successful base and extra installations for each declared Python cell bound to the same artifact digests.
 
 Four macOS integration tests passed on 1 December 2026 using CPython 3.11.13 and pip 25.1.1. The benign fixtures exercise wheel and sdist installs, an import available only on the poisoned host PYTHONPATH, an sdist with a real failing build hook, a missing extra, and incomplete or misbound matrix evidence. Reviewed CPython 3.11 venv and the pip install, alternate interpreter and check documentation. The sdist uses pip build isolation. The per-verification default is 240 seconds with a 1 MiB cap per output stream, and scripts use the declared entry point with `--help`. [Installer](../src/pkgflight/adapters/installer.py) · [Install tests](../tests/integration/test_installed_artifacts.py) · [CPython venv](https://docs.python.org/3.11/library/venv.html) · [pip target interpreter](https://pip.pypa.io/en/stable/topics/python-option/) · [pip check](https://pip.pypa.io/en/stable/cli/pip_check/)
+
+## PF-W04-T05 — Bounded rebuild comparison
+
+Two fresh builds of one reviewed tree compare raw wheel and sdist digests and report differing members and archive metadata. The experiment binds the interpreter, pip, backend, frontend, zlib, wheelhouse hashes and fixed environment values. Its parity receipt is independent of build and installed-artifact gate outcomes. The deterministic Flit Core fixture uses a fixed epoch. The setuptools control varies one generated file with the scratch path. [Rebuild scope](REPRODUCIBILITY_SCOPE.md) · [Experiment](../src/pkgflight/adapters/rebuild.py) · [Rebuild tests](../tests/integration/test_reproducibility.py)
+
+On 1 December 2026, the full local suite exited 0 with 155 tests on each of CPython 3.11.13, 3.12.3 and 3.13.13. Every local Flit experiment matched both digests. The locally observed wheel SHA-256 was `f3f0c3497a6bc0760d4e5b419f6c01ddbfe3c64b18c1a05b9e1f940749f9e94a` and the sdist SHA-256 was `09e294a475bea5ac921bd1caf2f0395444c5d35546b6d2aef4b9577ad07db153`. The setuptools control named the changed generated member in each distribution.
