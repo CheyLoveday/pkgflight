@@ -1,6 +1,6 @@
 # PkgFlight development receipts
 
-The original design bundle and AGY inventory are dated evidence. Use Git history to resolve the introducing SHA for each checkpoint. Hosted workflow results are linked to their reviewed revisions below. Protected registry operations and human release sign-off remain open.
+The original design bundle and AGY inventory are dated evidence. Use Git history to resolve the introducing SHA for each checkpoint. [The task execution index](task_index.json) binds W03 and W04 records to reviewed revisions and hosted outcomes. Protected registry operations and human release sign-off remain open.
 
 ## W00 — Local development baseline
 
@@ -149,3 +149,5 @@ Four macOS integration tests passed on 1 December 2026 using CPython 3.11.13 and
 Two fresh builds of one reviewed tree compare raw wheel and sdist digests and report differing members and archive metadata. The experiment binds the interpreter, pip, backend, frontend, zlib, wheelhouse hashes and fixed environment values. Its parity receipt is independent of build and installed-artifact gate outcomes. The deterministic Flit Core fixture uses a fixed epoch. The setuptools control varies one generated file with the scratch path. [Rebuild scope](REPRODUCIBILITY_SCOPE.md) · [Experiment](../src/pkgflight/adapters/rebuild.py) · [Rebuild tests](../tests/integration/test_reproducibility.py)
 
 On 1 December 2026, the full local suite exited 0 with 155 tests on each of CPython 3.11.13, 3.12.3 and 3.13.13. Every local Flit experiment matched both digests. The locally observed wheel SHA-256 was `f3f0c3497a6bc0760d4e5b419f6c01ddbfe3c64b18c1a05b9e1f940749f9e94a` and the sdist SHA-256 was `09e294a475bea5ac921bd1caf2f0395444c5d35546b6d2aef4b9577ad07db153`. The setuptools control named the changed generated member in each distribution.
+
+The final build-admission review reproduced and fixed an inspection-only report bypass. The revised stack passed all three hosted jobs per draft. Its final implementation suite passed 156 tests per runner, and the pinned Flit fixture matched the same two digests on both hosted runs. A fresh Git-archive replay installed one exact synthetic wheel and sdist on all three CPython versions and produced a passing same-artifact G10 observation. The five W04 branches are drafts awaiting merge review. [Earlier hosted run](https://github.com/CheyLoveday/pkgflight/actions/runs/46766359469) · [Revised hosted run](https://github.com/CheyLoveday/pkgflight/actions/runs/46766873815)

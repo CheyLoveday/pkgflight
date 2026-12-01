@@ -1,0 +1,108 @@
+{
+  "schema_version": "pkgflight-task-execution-index/v1",
+  "design_index": {
+    "path": "docs/design/PkgFlight_Dev_Bundle_20261104/task_index.json",
+    "sha256": "d5089c8adfa0c41a88f3c37c5e10aaa4250a1d8e2e38b2e401129cfe992e8bee"
+  },
+  "recorded_on": "2026-12-01",
+  "w03_merged_workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46762959371",
+  "hosted_python": [
+    "3.11.13",
+    "3.12.3",
+    "3.13.13"
+  ],
+  "tasks": [
+    {
+      "id": "PF-W03-T01",
+      "status": "merged",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/1",
+      "tested_revision": "83b69c99c62d4d2a1f6525cbbdb80b094c6c9db1",
+      "merge_revision": "3dac470b11b76e578a2f56123b524e5a66336d29",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46754745289"
+    },
+    {
+      "id": "PF-W03-T02",
+      "status": "merged",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/2",
+      "tested_revision": "334bd85341a7b7fddee974a431ce1f3a5639a620",
+      "merge_revision": "e7093cc726968655902e57c6bbd8cb1d14038466",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46761688361"
+    },
+    {
+      "id": "PF-W03-T03",
+      "status": "merged",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/3",
+      "tested_revision": "b4eb128112ad1ef910a9f3c101bc13f03cd1deb0",
+      "merge_revision": "840ae1195c5ba3406f115b965a2f0a13ce8332e3",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46761936702"
+    },
+    {
+      "id": "PF-W03-T04",
+      "status": "merged",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/4",
+      "tested_revision": "6c6a9ce4e20433ba7eef733be2916f104fd705c0",
+      "merge_revision": "3c1e68f11019cefe73700f9c34cea7a626c9f9f6",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46762149961"
+    },
+    {
+      "id": "PF-W03-T05",
+      "status": "merged",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/5",
+      "tested_revision": "5e6c3a0aa60b5088d38d2dfcf099a6322d9af309",
+      "merge_revision": "fa58549a63efb0c8e97183608fbad30ab24d6d65",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46762690285"
+    },
+    {
+      "id": "PF-W04-T01",
+      "status": "tested_draft",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/6",
+      "tested_revision": "81aeda641431a7b786061b5a7e0626b4a43017ff",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46766854892",
+      "gate_evidence": [
+        "G05",
+        "G06"
+      ]
+    },
+    {
+      "id": "PF-W04-T02",
+      "status": "tested_draft",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/7",
+      "tested_revision": "5940ca42eafc6a3aea7c78ced6331577bae4a3f1",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46766860334",
+      "gate_evidence": [
+        "G07"
+      ]
+    },
+    {
+      "id": "PF-W04-T03",
+      "status": "tested_draft",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/8",
+      "tested_revision": "fd9b48df1dd046271fd82875242a1e1c7ee9ef95",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46766865768",
+      "gate_evidence": [
+        "G02",
+        "G07"
+      ]
+    },
+    {
+      "id": "PF-W04-T04",
+      "status": "tested_draft",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/9",
+      "tested_revision": "51745c423f147d44a22c63f96119797a07b77822",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46766871665",
+      "gate_evidence": [
+        "G08",
+        "G09",
+        "G10"
+      ]
+    },
+    {
+      "id": "PF-W04-T05",
+      "status": "tested_draft",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/10",
+      "tested_revision": "e5408f3afccf0007a92d3269e16b3f953d97c3ca",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46766873815",
+      "experiment": "separate-rebuild-comparison"
+    }
+  ]
+}
