@@ -31,3 +31,9 @@ Platform references read 1 December 2026. Metadata uses the static project versi
 `PYTHONPATH=src python3 -m pytest -q tests/unit/test_types.py` exited 0 with 26 passed on Python 3.12.3, pytest 9.1.1 and packaging 25.0. Checked JSON round trips against the archived synthetic config and candidate, immutability of nested values, closed gate/decision statuses and schema versions, lexical path identity and invalid transitions. Author review used independently declared name, version and path expectations. [Domain types](../src/pkgflight/types.py) · [Tests](../tests/unit/test_types.py)
 
 The public CLI remains the W01 interface. The records in `pkgflight.types` are shared implementation contracts. Their projections are versioned. Repository config validation and verification of physical candidate bytes remain separate later steps. Name validation uses `canonicalize_name(..., validate=True)` and versions use `Version`. Both signatures were checked against installed packaging 25.0 on 1 December 2026. [PyPA utility API](https://packaging.pypa.io/en/stable/utils.html)
+
+## PF-W01-T03 — CLI routing and exit codes
+
+`PYTHONPATH=src python3 -m pytest -q tests/unit` exited 0 with 40 passed on Python 3.12.3 and pytest 9.1.1. The hand-written help snapshot and JSON envelope exercise the public parser. Adverse cases cover invalid options and commands, unsafe and unwritable output, ambiguous template flags and unexpected or invalid service stdout. Services that have no implementation emit a typed refusal. [CLI](../src/pkgflight/cli.py) · [Tests](../tests/unit/test_cli_contract.py)
+
+Platform references read 1 December 2026. Python 3.11 argparse supports strict option matching, subcommands and mutual exclusion. The custom parser maps its input errors to exit 3 and preserves argparse's successful help path. [Python argparse](https://docs.python.org/3.11/library/argparse.html)
