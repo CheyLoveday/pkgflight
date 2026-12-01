@@ -36,6 +36,12 @@ pkgflight verify --candidate pkgflight-candidate --format json
 
 The verifier recomputes raw hashes and reads the bound receipts offline. Use `--expected-id` when an independently trusted candidate ID is available. A missing receipt returns exit 4, a negative gate returns exit 2, and altered evidence returns exit 5.
 
+```sh
+pkgflight report --candidate pkgflight-candidate --format json
+```
+
+The report verifies the candidate before replaying lifecycle receipts. It shows the publication substate and the evidence used for it. GitHub approvals and registry observations require separate verification by their respective providers.
+
 `check` runs approved argv in a fresh copy of the reviewed Git commit for each command. It uses the caller's installed tool environment and writes `check.json` with source-phase evidence. Run only code you trust. The local runner bounds processes and output while relying on the host for filesystem and network isolation.
 
 ## Start here
