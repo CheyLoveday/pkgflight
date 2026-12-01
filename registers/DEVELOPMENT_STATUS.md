@@ -81,3 +81,9 @@ Read Copier configuration, generation and API documentation on 1 December 2026 a
 ## PF-W03-T01 — Deterministic gate registry and reducer
 
 All 16 stable IDs have immutable rule metadata and revision 1. The reducer orders observations by gate ID, records missing and dependency-skipped entries, and checks the evidence subject, revision and required flag again when summarising. `PYTHONPATH=src python -m pytest -q tests` passed 96 tests on Python 3.12.3. The new tests include deterministic permutation controls, omissions, duplicates, false warning/skip passes, wrong bindings and explicit advisory policy. [Registry](../src/pkgflight/gates/registry.py) · [Reducer tests](../tests/unit/test_gates.py)
+
+The three hosted Ubuntu jobs passed for W03-T01 at `83b69c99c62d4d2a1f6525cbbdb80b094c6c9db1`. [Draft pull request](https://github.com/CheyLoveday/pkgflight/pull/1) · [Hosted run](https://github.com/CheyLoveday/pkgflight/actions/runs/46754745289)
+
+## PF-W03-T02 — Source-bound qualification gates
+
+`PYTHONPATH=src python -m pytest -q tests` passed 105 tests on local Python 3.12.3. Source evidence has distinct, rehashable receipts for G00–G03, bound to the exact commit/tag and raw/resolved policy digests. Git fixtures demonstrate clean prerelease qualification and refuse moved/missing tags, incompatible interpreter cells, aliases with differing raw spellings, dynamic metadata and forbidden inputs. The target project import canary stayed absent. [Source gates](../src/pkgflight/gates/source.py) · [Synthetic Git fixtures](../tests/integration/test_source_gates.py) · [PyPA normalisation API](https://packaging.pypa.io/en/stable/utils.html)

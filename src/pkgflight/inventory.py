@@ -36,6 +36,7 @@ def _static_metadata(root: Path) -> tuple[dict, list[FindingV1]]:
     project = _table(document, "project")
     try:
         metadata["distribution"] = normalize_distribution_name(project["name"])
+        metadata["raw_distribution"] = project["name"]
     except (KeyError, ValueError, TypeError):
         invalid("A valid project distribution name is required.")
     dynamic = project.get("dynamic", [])
@@ -44,6 +45,7 @@ def _static_metadata(root: Path) -> tuple[dict, list[FindingV1]]:
     else:
         try:
             metadata["version"] = normalize_version(project["version"])
+            metadata["raw_version"] = project["version"]
         except (KeyError, ValueError, TypeError):
             invalid("The project version is missing or is not valid PEP 440 metadata.")
     requires_python = project.get("requires-python")
