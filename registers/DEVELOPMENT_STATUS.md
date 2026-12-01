@@ -87,3 +87,11 @@ The three hosted Ubuntu jobs passed for W03-T01 at `83b69c99c62d4d2a1f6525cbbdb8
 ## PF-W03-T02 — Source-bound qualification gates
 
 `PYTHONPATH=src python -m pytest -q tests` passed 105 tests on local Python 3.12.3. Source evidence has distinct, rehashable receipts for G00–G03, bound to the exact commit/tag and raw/resolved policy digests. Git fixtures demonstrate clean prerelease qualification and refuse moved/missing tags, incompatible interpreter cells, aliases with differing raw spellings, dynamic metadata and forbidden inputs. The target project import canary stayed absent. [Source gates](../src/pkgflight/gates/source.py) · [Synthetic Git fixtures](../tests/integration/test_source_gates.py) · [PyPA normalisation API](https://packaging.pypa.io/en/stable/utils.html)
+
+The three hosted Ubuntu jobs passed for W03-T02 at `ec15a06f8990d959a582049c8105a393749755b8`. [Draft pull request](https://github.com/CheyLoveday/pkgflight/pull/2) · [Hosted run](https://github.com/CheyLoveday/pkgflight/actions/runs/46755413400)
+
+## PF-W03-T03 — Approved, bounded command runner
+
+`PYTHONPATH=src python -m pytest -q tests` passed 112 tests on Python 3.12.3. Real subprocess fixtures cover result/argv binding, literal shell-looking arguments, a poisoned host search path, unavailable tools, signals, independent stdout/stderr caps, timeout and process-group cleanup, and a secret canary. Partial outputs on cap or timeout are dropped. Stable receipts carry digests of redacted output and keep timing outside their identity. [Runner](../src/pkgflight/adapters/runner.py) · [Tests](../tests/integration/test_runner.py)
+
+Reviewed 1 December 2026 against CPython 3.11 POSIX docs and exercised locally on macOS. The runner uses a caller-prepared working directory, fixed trusted executable search and an explicit environment. The default output cap is 256 KiB per stream. Config accepts timeouts from 1 to 3,600 seconds. A timeout or cap terminates the child process group. The adapter assumes trusted approved code. It does not enforce network or filesystem isolation and it cannot contain deliberate process escape. [Subprocess environment and sessions](https://docs.python.org/3.11/library/subprocess.html) · [Signal API](https://docs.python.org/3.11/library/signal.html)
