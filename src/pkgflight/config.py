@@ -3,15 +3,12 @@
 from dataclasses import dataclass
 from enum import StrEnum
 import hashlib
-from importlib.resources import files
-import json
 from pathlib import Path
 import tomllib
 import unicodedata
 
-from jsonschema import Draft202012Validator, ValidationError
-from referencing import Registry
-
+from .evidence.canonical import EvidenceError, canonical_bytes
+from .evidence.schema import CONFIG, validate_document
 from .paths import UnsafePathError, read_bytes, relative_parts, validate_paths
 from .types import (
     ErrorCode, GateId, PkgFlightError, PolicyProfile, PolicyV1, normalize_distribution_name,
@@ -21,7 +18,6 @@ from .types import (
 
 CONFIG_FILE = "pkgflight.toml"
 MAX_CONFIG_BYTES = 1024 * 1024
-SCHEMA_NAME = "pkgflight-config-v1.schema.json"
 
 
 class QualificationStage(StrEnum):
@@ -98,17 +94,14 @@ def _validate_semantics(config: dict) -> None:
 def _parse_policy(raw_toml: bytes) -> tuple[PolicyV1, str]:
     if len(raw_toml) > MAX_CONFIG_BYTES:
         raise PkgFlightError(ErrorCode.CONFIG_INVALID, "Configuration exceeds its read limit.")
-    schema = json.loads(files("pkgflight").joinpath("contracts", SCHEMA_NAME).read_text(encoding="utf-8"))
-    validator = Draft202012Validator(schema, registry=Registry())
     try:
         config = tomllib.loads(raw_toml.decode("utf-8"))
-        validator.validate(config)
+        validate_document(config, CONFIG)
         distribution_spelling = config["project"]["distribution"]
         _validate_semantics(config)
         return PolicyV1.from_dict(config), distribution_spelling
-    except ValidationError as error:
-        location = ".".join(map(str, error.absolute_path)) or "configuration root"
-        raise PkgFlightError(ErrorCode.CONFIG_INVALID, f"Config schema violation at {location}.") from error
+    except EvidenceError as error:
+        raise PkgFlightError(ErrorCode.CONFIG_INVALID, f"Config {error}.") from error
     except (UnicodeDecodeError, tomllib.TOMLDecodeError, RecursionError) as error:
         raise PkgFlightError(ErrorCode.CONFIG_INVALID, "Configuration is not valid UTF-8 TOML.") from error
     except (ValueError, TypeError) as error:
@@ -128,9 +121,7 @@ def resolved_policy_bytes(policy: PolicyV1) -> bytes:
         "config": policy.to_dict(),
         "minimum_gates": {stage.value: [gate.value for gate in required_gates(policy, stage)] for stage in stages},
     }
-    return json.dumps(document, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode(
-        "utf-8"
-    )
+    return canonical_bytes(document)
 
 
 def _sha256(payload: bytes) -> str:
