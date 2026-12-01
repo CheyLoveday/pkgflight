@@ -5,6 +5,7 @@ from zipfile import ZipFile
 import pytest
 
 from pkgflight.adapters import builder
+from pkgflight.adapters.archives import inspect_pair
 from pkgflight.checks import approve_plan, build_report, execute_plan, from_static, make_plan
 from pkgflight.config import load_repository_policy
 from pkgflight.inventory import inspect_project
@@ -51,6 +52,8 @@ def test_builds_one_real_pair_from_sdist(fixture_repo, tmp_path, artifact_wheelh
         assert "fixture_demo/__init__.py" in wheel.namelist()
     with tarfile.open(receipt.sdist.path, "r:gz") as sdist:
         assert "fixture_demo-0.2.0/src/fixture_demo/__init__.py" in sdist.getnames()
+    archives = inspect_pair(receipt, load_repository_policy(project).policy.settings["artifacts"])
+    assert [item.issues for item in archives] == [(), ()]
     with pytest.raises(builder.BuildError, match="output_not_new_or_safe"):
         builder.build_artifacts(project, report, destination, artifact_wheelhouse, approved=True)
     assert len(calls) == 1
