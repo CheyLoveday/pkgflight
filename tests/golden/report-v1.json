@@ -1,0 +1,22 @@
+{
+  "schema_version": "pkgflight-check-report/v1",
+  "scope": "source",
+  "gates": [
+    ["G00", "pass", "OK"],
+    ["G01", "pass", "OK"],
+    ["G02", "pass", "OK"],
+    ["G03", "pass", "OK"],
+    ["G04", "pass", "OK"]
+  ],
+  "commands": [
+    ["also-check", "pass", "OK", 0],
+    ["unit-tests", "pass", "OK", 0]
+  ],
+  "artifacts": [],
+  "decision": {
+    "schema_version": "pkgflight-decision/v1",
+    "status": "QUALIFIED",
+    "required_gates": ["G00", "G01", "G02", "G03", "G04"],
+    "reasons": []
+  }
+}

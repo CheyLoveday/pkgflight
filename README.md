@@ -1,6 +1,6 @@
 # PkgFlight development workspace
 
-PkgFlight is being developed to qualify pure-Python packages and carry the same verified distribution files through protected publication. The current local build provides read-only repository inspection and configuration diagnostics.
+PkgFlight is being developed to qualify pure-Python packages and carry the same verified distribution files through protected publication. The W03 implementation adds reviewable source-check plans and reports to the installed inspection CLI.
 
 ```sh
 python -m pip install .
@@ -11,6 +11,16 @@ pkgflight doctor --repo path/to/project --format json
 ```
 
 `inspect` reads metadata and Git facts. `doctor` also validates `pkgflight.toml` and reports the policy digests. Both report static findings and leave release qualification pending.
+
+`plan` writes a reviewable source-check plan. Review its commands and use the emitted SHA-256 value as `--plan-digest` when running `check`. Choose physical output paths outside the project. For a directory reached through a system alias such as macOS `/tmp`, use its physical path.
+
+```sh
+pkgflight plan --repo path/to/project --output pkgflight-plan.json
+pkgflight check --repo path/to/project --plan pkgflight-plan.json \
+  --plan-digest "$reviewed_plan_digest" --output pkgflight-check --format json
+```
+
+`check` runs approved argv in a fresh copy of the reviewed Git commit for each command. It uses the caller's installed tool environment and writes `check.json` with source-phase evidence. Run only code you trust. The local runner bounds processes and output while relying on the host for filesystem and network isolation.
 
 ## Start here
 

@@ -48,11 +48,16 @@ else:
 """
 
 
-def check_static_commands(console: str, work: Path, env: dict, fixture: Path) -> None:
+def check_repository_commands(console: str, work: Path, env: dict, fixture: Path) -> None:
     repository = work / "fixture"
     shutil.copytree(fixture, repository)
     env = {key: value for key, value in env.items() if not key.startswith("GIT_")}
     env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+    def git(*arguments):
+        subprocess.run(
+            ["git", "-C", str(repository), *arguments], env=env, check=True, capture_output=True, timeout=30,
+        )
+
     for arguments in (
         ("init", "--initial-branch=main", "--object-format=sha1"),
         ("add", "--", "."),
@@ -60,16 +65,14 @@ def check_static_commands(console: str, work: Path, env: dict, fixture: Path) ->
          "commit", "-m", "synthetic source"),
         ("tag", "v0.2.0"),
     ):
-        subprocess.run(
-            ["git", "-C", str(repository), *arguments], env=env, check=True, capture_output=True, timeout=30,
-        )
+        git(*arguments)
 
     marker = work / "project-imported"
     env["PKGFLIGHT_TEST_MARKER"] = str(marker)
 
-    def invoke(command: str):
+    def invoke(command: str, *arguments: str):
         return subprocess.run(
-            [console, command, "--repo", str(repository), "--format=json"],
+            [console, command, "--repo", str(repository), "--format=json", *arguments],
             cwd=work, env=env, capture_output=True, text=True, timeout=30,
         )
 
@@ -85,10 +88,33 @@ def check_static_commands(console: str, work: Path, env: dict, fixture: Path) ->
     blocked = invoke("doctor")
     assert blocked.returncode == 2 and json.loads(blocked.stdout)["observations"]["G03"]["status"] == "failure"
     config = repository / "pkgflight.toml"
-    config.write_text(config.read_text() + "\nallow_publish = true\n")
+    valid = config.read_text()
+    config.write_text(valid + "\nallow_publish = true\n")
     invalid = invoke("doctor")
     assert invalid.returncode == 3 and json.loads(invalid.stdout)["observations"]["G00"]["status"] == "failure"
     assert not marker.exists()
+    (repository / "escape").unlink()
+    commands = (
+        '[[checks.commands]]\nid = "unit-tests"\n'
+        'argv = ["python", "-c", "from pathlib import Path; assert Path(\'pyproject.toml\').exists()"]\n'
+        'timeout_seconds = 10\nrequired = true'
+    )
+    config.write_text(valid.replace("inspection-only", "pure-python").replace("commands = []", commands))
+    git("add", "--", "pkgflight.toml")
+    git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "approved policy")
+    git("tag", "-f", "v0.2.0")
+    plan = work / "plan.json"
+    output = work / "check"
+    planned = invoke("plan", "--output", str(plan))
+    assert planned.returncode == 0, planned
+    approval = json.loads(planned.stdout)["plan_sha256"]
+    refused = invoke("check", "--plan", str(plan), "--output", str(output))
+    assert refused.returncode == 6 and not output.exists()
+    checked = invoke("check", "--plan", str(plan), "--plan-digest", approval, "--output", str(output))
+    assert checked.returncode == 0, checked
+    document = json.loads(checked.stdout)
+    assert document["decision"]["status"] == "QUALIFIED" and document["scope"] == "source"
+    assert json.loads((output / "check.json").read_text()) == document
 
 
 def check_install(
@@ -127,7 +153,7 @@ def check_install(
     )
     assert result.returncode == 4 and "DEPENDENCY_MISSING" in result.stderr, result
     assert not result.stdout and not destination.exists(), result
-    check_static_commands(console, work, env, fixture)
+    check_repository_commands(console, work, env, fixture)
     print(f"Installed and exercised {artifact.name}")
 
 
@@ -146,7 +172,7 @@ def main() -> None:
     sdist, = dist.glob("*.tar.gz")
     for artifact in (wheel, sdist):
         with TemporaryDirectory(prefix="pkgflight-install-") as directory:
-            check_install(artifact, wheelhouse, Path(directory), version, example, fixture)
+            check_install(artifact, wheelhouse, Path(directory).resolve(strict=True), version, example, fixture)
 
 
 if __name__ == "__main__":

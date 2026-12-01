@@ -7,7 +7,7 @@ import os
 import stat
 
 from . import reports
-from .types import ErrorCode, FindingV1, PkgFlightError
+from .types import DecisionStatus, ErrorCode, FindingV1, PkgFlightError
 
 
 @dataclass(frozen=True)
@@ -48,9 +48,63 @@ def doctor(args: Namespace) -> CommandResult:
     return _static_inspection(args, load_config=True)
 
 
+def _emit_file(args: Namespace, path, payload: bytes, *, replace: bool) -> None:
+    from .paths import UnsafePathError, write_output
+
+    try:
+        write_output(path, args.repo, payload, replace=replace)
+    except FileExistsError as error:
+        raise PkgFlightError(ErrorCode.POLICY_BLOCKED, "Output already exists.") from error
+    except UnsafePathError as error:
+        raise PkgFlightError(ErrorCode.AUTHORITY_MISSING, "Output crosses a protected path boundary.") from error
+    except OSError as error:
+        raise PkgFlightError(
+            ErrorCode.EXECUTION_FAILED, "Cannot write the report. Use a physical, writable output path.",
+        ) from error
+
+
+_DECISION_EXITS = {
+    DecisionStatus.QUALIFIED: 0, DecisionStatus.BLOCKED: 2,
+    DecisionStatus.INCOMPLETE: 4, DecisionStatus.INVALID: 5,
+}
+
+
+def check_plan(args: Namespace) -> CommandResult:
+    from .checks import make_plan
+    from .gates.source import digest_bytes
+
+    document, data = make_plan(args.repo, args.profile)
+    _emit_file(args, args.output, data, replace=args.replace_output)
+    digest = digest_bytes(data)
+    status = DecisionStatus(document["preflight"]["status"])
+    return CommandResult(f"Plan preflight {status}\nApproval digest: {digest}",
+                         document | {"plan_sha256": digest}, _DECISION_EXITS[status])
+
+
+def check_source(args: Namespace) -> CommandResult:
+    from .checks import approve_plan, execute_plan
+    from .paths import UnsafePathError, create_output_directory
+
+    approved = approve_plan(args.repo, args.plan, args.plan_digest)
+    try:
+        create_output_directory(args.output, args.repo, allow_empty=args.replace_output)
+    except FileExistsError as error:
+        raise PkgFlightError(ErrorCode.POLICY_BLOCKED, "Check evidence requires a new or empty output directory.") from error
+    except UnsafePathError as error:
+        raise PkgFlightError(ErrorCode.AUTHORITY_MISSING, "Output crosses a protected path boundary.") from error
+    except OSError as error:
+        raise PkgFlightError(
+            ErrorCode.EXECUTION_FAILED, "Cannot create the report directory. Use a physical, writable output path.",
+        ) from error
+    document = execute_plan(approved)
+    _emit_file(args, args.output / "check.json", (reports.json_text(document) + "\n").encode("utf-8"), replace=False)
+    status = DecisionStatus(document["decision"]["status"])
+    return CommandResult(reports.check_text(document), document, _DECISION_EXITS[status])
+
+
 def _static_inspection(args: Namespace, *, load_config: bool) -> CommandResult:
     from .inventory import inspect_project as observe_project
-    from .paths import UnsafePathError, open_regular, validate_paths, write_output
+    from .paths import UnsafePathError, open_regular, validate_paths
 
     inventory = observe_project(args.repo)
     path_findings = [
@@ -81,18 +135,21 @@ def _static_inspection(args: Namespace, *, load_config: bool) -> CommandResult:
     document, exit_code = reports.static_document(
         args.command, inventory, policy, config_error, tuple(path_findings),
     )
+    if policy is not None:
+        from .checks import build_report, from_static
+
+        checked = build_report(from_static(args.repo, inventory, policy))
+        document["check_report"] = checked
+        if exit_code == 0 and checked["decision"]["status"] == DecisionStatus.BLOCKED:
+            document["status"] = "BLOCKED"
+            exit_code = 2
     text = reports.static_text(document)
+    if "check_report" in document:
+        text += "\n" + reports.check_text(document["check_report"])
     output = getattr(args, "output", None)
     if output is not None:
         rendered = reports.json_text(document) if args.format == "json" else text
-        try:
-            write_output(output, args.repo, (rendered + "\n").encode("utf-8"), replace=args.replace_output)
-        except FileExistsError as error:
-            raise PkgFlightError(ErrorCode.POLICY_BLOCKED, "Output already exists.") from error
-        except UnsafePathError as error:
-            raise PkgFlightError(ErrorCode.AUTHORITY_MISSING, "Output crosses a protected path boundary.") from error
-        except OSError as error:
-            raise PkgFlightError(ErrorCode.EXECUTION_FAILED, "Cannot write the requested report.") from error
+        _emit_file(args, output, (rendered + "\n").encode("utf-8"), replace=args.replace_output)
     return CommandResult(text, document, exit_code)
 
 

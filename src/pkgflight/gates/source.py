@@ -117,7 +117,9 @@ def _unsafe_paths(inventory: InventoryV1, config: LoadedPolicyV1) -> tuple[tuple
     return tuple(sorted(unsafe)), None
 
 
-def assess_source(inventory: InventoryV1, config: LoadedPolicyV1) -> SourceAssessment:
+def assess_source(
+    inventory: InventoryV1, config: LoadedPolicyV1, profile_blocker: GateReason | None = None,
+) -> SourceAssessment:
     source_binding = {
         "schema_version": "pkgflight-source-subject/v1",
         "commit": inventory.commit,
@@ -138,6 +140,9 @@ def assess_source(inventory: InventoryV1, config: LoadedPolicyV1) -> SourceAsses
         path_reason = GateReason.OK
         path_summary = "Source paths passed lexical and recorded filesystem checks."
     project = config.policy.settings["project"]
+    identity = _identity_reason(inventory, config)
+    if identity[0] is GateReason.OK and profile_blocker is not None:
+        identity = profile_blocker, "Project metadata is outside the source qualification profile."
     return SourceAssessment(subject, (
         _evidence(subject, GateId.G00, source_binding | {"config_path": config.config_path},
                   GateReason.OK, "Repository configuration validated against the closed schema."),
@@ -151,7 +156,7 @@ def assess_source(inventory: InventoryV1, config: LoadedPolicyV1) -> SourceAsses
             "raw_version": inventory.raw_version, "requires_python": inventory.requires_python,
             "supported_python": list(project["supported_python"]), "backend": inventory.build_backend,
             "tag": inventory.tag,
-        }, *_identity_reason(inventory, config)),
+        }, *identity),
         _evidence(subject, GateId.G03, {
             "tracked_paths": list(inventory.tracked_paths), "unsafe_paths": list(unsafe),
             "path_validation_error": path_error,

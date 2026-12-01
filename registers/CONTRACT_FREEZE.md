@@ -1,6 +1,6 @@
 # PF-W00-T03 — Development contract freeze
 
-**Effective 1 December 2026.** Canonical local implementation checkout is this PkgFlight repository on `main`. The maintainer's instruction to continue from the checked W00 status covers local development. Remote destination and visibility are unassigned. Production approval is external to code, granted against a specific candidate and separate from development. [Source reconciliation](RECONCILIATION.md) · [ADR 0002](ADR-0002.md)
+**Effective 1 December 2026.** Canonical local implementation checkout is this PkgFlight repository on `main`. The maintainer's instruction to continue from the checked W00 status covers development. The maintainer subsequently selected private `CheyLoveday/pkgflight` as the GitHub origin. Production approval is external to code, granted against a specific candidate and separate from development. [Source reconciliation](RECONCILIATION.md) · [ADR 0002](ADR-0002.md)
 
 | Contract | Frozen choice |
 | --- | --- |
@@ -13,6 +13,8 @@
 | Protected release | Staging environment and index `testpypi`. Production environment and index `pypi`. Separate publisher identities. Human approval and matching TestPyPI file digests precede production. Promote the sealed bytes. Configuration that attempts to enable publication is invalid. |
 
 [Product contract](../docs/design/PkgFlight_Dev_Bundle_20261104/spec/01_PRODUCT_CONTRACT.md) · [CLI contract](../docs/design/PkgFlight_Dev_Bundle_20261104/spec/03_CLI_AND_CONFIG.md) · [Schemas](../docs/design/PkgFlight_Dev_Bundle_20261104/spec/04_EVIDENCE_AND_SCHEMAS.md) · [Gate minima](../docs/design/PkgFlight_Dev_Bundle_20261104/spec/05_GATES_AND_POLICY.md) · [Release authority](../docs/design/PkgFlight_Dev_Bundle_20261104/spec/06_SECURITY_AND_RELEASE.md)
+
+W03 makes command approval explicit with `check --plan-digest`. The argument names the exact reviewed plan bytes reported by `plan`. Source, policy, and planned command changes invalidate the approval. `plan` and `check` support JSON output and report source-phase status.
 
 ## W01 scope and checkpoint
 

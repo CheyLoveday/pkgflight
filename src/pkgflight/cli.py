@@ -80,19 +80,24 @@ def _parser() -> ArgumentParser:
 
     plan = commands.add_parser("plan", help="write a reviewable gate plan")
     plan.add_argument("--repo", type=Path, required=True)
-    plan.add_argument("--profile", choices=tuple(PolicyProfile), default=PolicyProfile.PURE_PYTHON)
+    plan.add_argument("--profile", choices=tuple(PolicyProfile))
+    _add_format(plan)
     _add_output(plan, required=True)
-    plan.set_defaults(service=services.unimplemented)
+    plan.set_defaults(service=services.check_plan)
 
-    for name, help_text in (
-        ("check", "run the planned source checks"),
-        ("candidate", "qualify and seal a distribution candidate"),
-    ):
-        command = commands.add_parser(name, help=help_text)
-        command.add_argument("--repo", type=Path, required=True)
-        command.add_argument("--plan", type=Path, required=True)
-        _add_output(command, required=True, directory=True)
-        command.set_defaults(service=services.unimplemented)
+    check = commands.add_parser("check", help="run the planned source checks")
+    check.add_argument("--repo", type=Path, required=True)
+    check.add_argument("--plan", type=Path, required=True)
+    check.add_argument("--plan-digest", help="explicitly approve the reviewed plan bytes")
+    _add_format(check)
+    _add_output(check, required=True, directory=True)
+    check.set_defaults(service=services.check_source)
+
+    candidate = commands.add_parser("candidate", help="qualify and seal a distribution candidate")
+    candidate.add_argument("--repo", type=Path, required=True)
+    candidate.add_argument("--plan", type=Path, required=True)
+    _add_output(candidate, required=True, directory=True)
+    candidate.set_defaults(service=services.unimplemented)
 
     for name, help_text in (
         ("verify", "verify sealed candidate evidence offline"),
