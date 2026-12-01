@@ -19,6 +19,10 @@ _BACKENDS = {
 _BINARY_SUFFIXES = (".so", ".pyd", ".dylib")
 
 
+def backend_distribution(backend: str | None) -> str | None:
+    return _BACKENDS.get(backend)
+
+
 @dataclass(frozen=True, slots=True)
 class ProfilePlan:
     stage: QualificationStage
@@ -39,7 +43,7 @@ class CommandAssessment:
 
 
 def _recognised_backend(inventory: InventoryV1) -> bool:
-    expected = _BACKENDS.get(inventory.build_backend)
+    expected = backend_distribution(inventory.build_backend)
     if expected is None or inventory.backend_path:
         return False
     try:

@@ -1,6 +1,6 @@
 """Root-anchored path checks and atomic report writes on POSIX."""
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -145,3 +145,54 @@ def create_output_directory(output: Path, source_root: Path, *, allow_empty: boo
                     raise FileExistsError("existing evidence directory is not empty")
             finally:
                 os.close(directory)
+
+
+@contextmanager
+def _new_output_parent(output: Path, source_root: Path) -> Iterator[tuple[Path, int]]:
+    output = Path(os.path.abspath(output))
+    relative_parts(output.name)
+    if output.is_relative_to(source_root.resolve(strict=True)):
+        raise UnsafePathError("output must be outside the source tree")
+    with _directory(output.parent) as parent:
+        try:
+            os.stat(output.name, dir_fd=parent, follow_symlinks=False)
+        except FileNotFoundError:
+            yield output, parent
+        else:
+            raise FileExistsError("artifact output already exists")
+
+
+def require_new_output(output: Path, source_root: Path) -> None:
+    with _new_output_parent(output, source_root):
+        pass
+
+
+def publish_new_output(output: Path, source_root: Path, files: Mapping[str, bytes]) -> None:
+    """Write a validated batch to an exclusively owned directory."""
+    for name in files:
+        if len(relative_parts(name)) != 1:
+            raise UnsafePathError("artifact output must have a single path component")
+    with _new_output_parent(output, source_root) as (target, parent):
+        os.mkdir(target.name, 0o700, dir_fd=parent)
+        try:
+            directory = os.open(target.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
+            try:
+                created = []
+                try:
+                    for name, content in files.items():
+                        descriptor = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                                             0o600, dir_fd=directory)
+                        created.append(name)
+                        with os.fdopen(descriptor, "wb") as stream:
+                            stream.write(content)
+                            stream.flush()
+                            os.fsync(stream.fileno())
+                except BaseException:
+                    for name in created:
+                        os.unlink(name, dir_fd=directory)
+                    raise
+            finally:
+                os.close(directory)
+        except BaseException:
+            os.rmdir(target.name, dir_fd=parent)
+            raise

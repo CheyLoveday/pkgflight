@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import shutil
 import subprocess
 
@@ -6,6 +7,14 @@ import pytest
 
 
 FIXTURES = Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture
+def artifact_wheelhouse():
+    value = os.environ.get("PKGFLIGHT_TEST_WHEELHOUSE")
+    if value is None:
+        pytest.skip("Set PKGFLIGHT_TEST_WHEELHOUSE to the hash-pinned CI wheelhouse.")
+    return Path(value).resolve(strict=True)
 
 
 @pytest.fixture
