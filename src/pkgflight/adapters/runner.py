@@ -144,6 +144,11 @@ def _redact(buffer: bytearray, environment: Mapping[str, str]) -> str:
     return _SECRET_VALUE.sub("[REDACTED]", text)
 
 
+def has_sensitive_arguments(command: CheckCommand) -> bool:
+    environment = os.environ
+    return any(_redact(bytearray(value.encode("utf-8")), environment) != value for value in command.argv)
+
+
 def run_check(
     command: CheckCommand, cwd: Path, *, approved: bool,
     allow_env: tuple[str, ...] = (), tool_directories: tuple[Path, ...] | None = None,

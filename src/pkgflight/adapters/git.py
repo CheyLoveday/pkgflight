@@ -11,11 +11,12 @@ import stat
 import subprocess
 from time import monotonic
 
-from ..paths import UnsafePathError, open_regular, relative_parts
+from ..paths import UnsafePathError, open_regular, relative_parts, validate_paths
 from ..types import ErrorCode, FindingV1
 
 
 MAX_GIT_OUTPUT = 16 * 1024 * 1024
+MAX_SNAPSHOT_BLOB = 64 * 1024 * 1024
 MAX_TRACKED_BYTES = 2 * 1024 * 1024 * 1024
 GIT_TIMEOUT = 10
 _OBJECT_ID = re.compile(rb"[0-9a-f]{40}")
@@ -54,7 +55,9 @@ class _Git:
             GIT_TERMINAL_PROMPT="0", LC_ALL="C",
         )
 
-    def run(self, *args: str, missing: tuple[int, ...] = ()) -> bytes | None:
+    def run(
+        self, *args: str, missing: tuple[int, ...] = (), max_output_bytes: int = MAX_GIT_OUTPUT,
+    ) -> bytes | None:
         deadline = monotonic() + GIT_TIMEOUT
         output = bytearray()
         with subprocess.Popen(
@@ -72,7 +75,7 @@ class _Git:
                         chunk = os.read(process.stdout.fileno(), 65536)
                         if not chunk:
                             break
-                        if len(output) + len(chunk) > MAX_GIT_OUTPUT:
+                        if len(output) + len(chunk) > max_output_bytes:
                             raise GitObservationError("Git observation exceeded its output limit")
                         output.extend(chunk)
                 code = process.wait(timeout=max(0, deadline - monotonic()))
@@ -205,3 +208,39 @@ def inspect_git(root: Path, expected_tag: str | None) -> GitFacts:
         commit, detached, tag_commit, tuple(sorted(tracked)), tuple(sorted(changed)),
         tuple(sorted(untracked)), tuple(findings),
     )
+
+
+def copy_committed_source(root: Path, commit: str, destination: Path) -> None:
+    """Copy exact regular blob bytes from a reviewed commit into a fresh directory."""
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise GitObservationError("source snapshot requires an exact Git SHA")
+    git = _Git(root.resolve(strict=True))
+    entries = {}
+    for item in _nul_items(git.run("ls-tree", "-r", "-z", "--full-tree", commit)):
+        metadata, raw_path = item.split(b"\t", 1)
+        mode, kind, digest = metadata.split(b" ")
+        path = _path(raw_path)
+        if kind != b"blob" or mode not in {b"100644", b"100755"} or not _OBJECT_ID.fullmatch(digest):
+            raise GitObservationError("source snapshot contains a non-regular Git entry")
+        if path in entries:
+            raise GitObservationError("source snapshot contains a duplicate path")
+        entries[path] = (mode, digest)
+    paths = validate_paths(entries)
+    destination.mkdir(mode=0o700)
+    available = MAX_TRACKED_BYTES
+    for path in paths:
+        mode, digest = entries[path]
+        blob = git.run("cat-file", "blob", digest.decode("ascii"),
+                       max_output_bytes=min(available, MAX_SNAPSHOT_BLOB))
+        if blob is None:
+            raise GitObservationError("Git blob was not observed")
+        computed = hashlib.sha1(f"blob {len(blob)}\0".encode("ascii"), usedforsecurity=False)
+        computed.update(blob)
+        if computed.hexdigest().encode("ascii") != digest:
+            raise GitObservationError("Git blob bytes did not match the observed object ID")
+        target = destination.joinpath(*relative_parts(path))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as stream:
+            stream.write(blob)
+        target.chmod(0o700 if mode == b"100755" else 0o600)
+        available -= len(blob)

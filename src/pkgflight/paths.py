@@ -125,3 +125,23 @@ def write_output(output: Path, source_root: Path, content: bytes, *, replace: bo
                 os.unlink(temporary, dir_fd=directory)
             except FileNotFoundError:
                 pass
+
+
+def create_output_directory(output: Path, source_root: Path, *, allow_empty: bool = False) -> None:
+    """Create the requested evidence directory without following a symlink."""
+    output = Path(os.path.abspath(output))
+    relative_parts(output.name)
+    if output.is_relative_to(source_root.resolve(strict=True)):
+        raise UnsafePathError("output must be outside the source tree")
+    with _directory(output.parent) as parent:
+        try:
+            os.mkdir(output.name, mode=0o700, dir_fd=parent)
+        except FileExistsError:
+            if not allow_empty:
+                raise
+            directory = os.open(output.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
+            try:
+                if os.listdir(directory):
+                    raise FileExistsError("existing evidence directory is not empty")
+            finally:
+                os.close(directory)
