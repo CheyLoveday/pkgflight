@@ -81,6 +81,24 @@ def test_timeout_kills_subprocess_group_and_discards_partial_logs(tmp_path):
     assert not marker.exists()
 
 
+@pytest.mark.parametrize("status", (0, 7))
+def test_normal_completion_cleans_background_child_without_losing_exit_status(tmp_path, status):
+    marker = tmp_path / "child-survived"
+    child = "from pathlib import Path; import sys,time; time.sleep(0.45); Path(sys.argv[1]).touch()"
+    command = python_check(
+        "import subprocess,sys;"
+        "subprocess.Popen([sys.executable,'-c',sys.argv[1],sys.argv[2]],"
+        "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);"
+        "raise SystemExit(int(sys.argv[3]))",
+        child, str(marker), str(status),
+    )
+    observation = run_check(command, tmp_path, approved=True)
+    assert observation.exit_code == status
+    assert observation.status is (GateStatus.PASS if status == 0 else GateStatus.FAIL)
+    sleep(0.65)
+    assert not marker.exists()
+
+
 def test_private_environment_is_not_inherited_and_output_is_redacted(tmp_path, monkeypatch):
     canary = "s3cr3t-fixture-canary"
     monkeypatch.setenv("PKGFLIGHT_CANARY_SECRET", canary)

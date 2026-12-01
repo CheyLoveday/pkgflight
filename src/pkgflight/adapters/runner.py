@@ -1,17 +1,20 @@
 """Run an explicitly authorised argv in a bounded POSIX process group."""
 
 from collections.abc import Mapping
+from contextlib import closing
 from dataclasses import dataclass
+import errno
 import hashlib
 import os
 from pathlib import Path
 import re
+import select
 from selectors import DefaultSelector, EVENT_READ
 import shutil
 import signal
 import subprocess
 import sys
-from time import monotonic
+from time import monotonic, sleep
 
 from ..gates.evaluate import GateFact, GateReason
 from ..reports import json_text
@@ -99,11 +102,47 @@ class _OutputLimit(Exception):
     pass
 
 
-def _kill_group(process: subprocess.Popen) -> None:
+def _kill_group(process: subprocess.Popen, *, leader_exited: bool = False) -> None:
     try:
         os.killpg(process.pid, signal.SIGKILL)
     except ProcessLookupError:
         pass
+    except PermissionError:
+        # Darwin can return EPERM for a group containing only its exited leader.
+        # A group with a live same-user member receives the signal.
+        if not leader_exited or sys.platform != "darwin":
+            raise
+
+
+def _observe_exit(pid: int, deadline: float) -> None:
+    """Wait for exit without reaping the leader or releasing its group ID."""
+    if hasattr(os, "waitid"):
+        while os.waitid(os.P_PID, pid, os.WEXITED | os.WNOWAIT | os.WNOHANG) is None:
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                raise TimeoutError
+            sleep(min(0.02, remaining))
+        return
+    if not hasattr(select, "kqueue"):
+        raise OSError("no non-reaping process exit observer")
+    watch = select.kevent(
+        pid, filter=select.KQ_FILTER_PROC, flags=select.KQ_EV_ADD | select.KQ_EV_ONESHOT,
+        fflags=select.KQ_NOTE_EXIT,
+    )
+    with closing(select.kqueue()) as queue:
+        try:
+            events = queue.control([watch], 1, max(0, deadline - monotonic()))
+        except ProcessLookupError:
+            return
+    if not events:
+        raise TimeoutError
+    event = events[0]
+    if event.flags & select.KQ_EV_ERROR:
+        # The owned leader can exit before Darwin installs the filter.
+        if event.data != errno.ESRCH:
+            raise OSError(event.data, "cannot observe child process exit")
+    elif not event.fflags & select.KQ_NOTE_EXIT:
+        raise OSError("child exit notification is invalid")
 
 
 def _read_process(
@@ -128,7 +167,11 @@ def _read_process(
                     if len(buffer) + len(chunk) > maximum:
                         raise _OutputLimit(key.data)
                     buffer.extend(chunk)
+        _observe_exit(process.pid, deadline)
+        _kill_group(process, leader_exited=True)
         return buffers, process.wait(timeout=max(0, deadline - monotonic()))
+    except ChildProcessError:
+        raise  # An externally reaped PID is no longer safe to signal.
     except BaseException:
         _kill_group(process)
         raise
