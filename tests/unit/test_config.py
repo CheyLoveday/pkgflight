@@ -68,6 +68,8 @@ def test_phase_minima_and_inspection_only_refusal():
         b"extra_required_gates = []", b'extra_required_gates = ["G14"]'
     ),
     SAMPLE.replace(b'id = "static-check"', b'id = "unit-tests"'),
+    SAMPLE.replace(b'id = "unit-tests"', br'id = "unit-tests\n"'),
+    SAMPLE.replace(b'"3.11"', br'"3.11\n"'),
     SAMPLE.replace(b'argv = ["python", "-m", "pytest", "-q"]', b"argv = []"),
     SAMPLE.replace(b"timeout_seconds = 600", b"timeout_seconds = 600.0"),
     SAMPLE.replace(b"timeout_seconds = 600", b"timeout_seconds = 3601"),

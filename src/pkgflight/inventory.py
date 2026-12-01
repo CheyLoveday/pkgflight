@@ -71,6 +71,13 @@ def _static_metadata(root: Path) -> tuple[dict, list[FindingV1]]:
         metadata["build_requires"] = tuple(requirements)
     else:
         invalid("Build requirements must be a list of strings.")
+    backend_path = backend.get("backend-path", [])
+    if isinstance(backend_path, list) and all(isinstance(value, str) and value for value in backend_path):
+        metadata["backend_path"] = tuple(backend_path)
+    else:
+        invalid("Backend path must be a list of strings.")
+    setuptools = _table(_table(document, "tool"), "setuptools")
+    metadata["binary_extension_declared"] = bool(setuptools.get("ext-modules"))
     return metadata, findings
 
 

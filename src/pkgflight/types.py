@@ -106,6 +106,12 @@ def require_digest(value: str) -> str:
     return value
 
 
+def require_command_id(value: str) -> str:
+    if not isinstance(value, str) or re.fullmatch(r"[a-z][a-z0-9-]{1,49}", value) is None:
+        raise ValueError("invalid check command ID")
+    return value
+
+
 def _require_version(value: str, expected: str) -> None:
     if value != expected:
         raise ValueError(f"unsupported schema version {value!r}; expected {expected}")
@@ -166,6 +172,8 @@ class InventoryV1:
     requires_python: str | None = None
     build_backend: str | None = None
     build_requires: tuple[str, ...] = ()
+    backend_path: tuple[str, ...] = ()
+    binary_extension_declared: bool = False
     scripts: tuple[tuple[str, str], ...] = ()
     package_layout: tuple[str, ...] = ()
     commit: str | None = None
@@ -196,11 +204,15 @@ class InventoryV1:
                 raise ValueError(f"{name} must be a full SHA-1 Git object ID")
         for name in ("package_layout", "tracked_paths", "changed_paths", "untracked_paths"):
             object.__setattr__(self, name, _unique_tuple(getattr(self, name), normalize_repo_path))
-        if not isinstance(self.build_requires, (list, tuple)) or not all(
-            isinstance(item, str) and item for item in self.build_requires
-        ):
-            raise ValueError("build requirements must be nonempty strings")
-        object.__setattr__(self, "build_requires", tuple(self.build_requires))
+        for name in ("build_requires", "backend_path"):
+            container = getattr(self, name)
+            if not isinstance(container, (list, tuple)) or not all(
+                isinstance(item, str) and item for item in container
+            ):
+                raise ValueError(f"{name} must contain nonempty strings")
+            object.__setattr__(self, name, tuple(container))
+        if type(self.binary_extension_declared) is not bool:
+            raise ValueError("binary_extension_declared must be Boolean")
         script_pairs = tuple(tuple(pair) for pair in self.scripts if isinstance(pair, (list, tuple)))
         if len(script_pairs) != len(self.scripts) or any(
             len(pair) != 2 or not all(isinstance(item, str) and item for item in pair)

@@ -18,7 +18,7 @@ from time import monotonic, sleep
 
 from ..gates.evaluate import GateFact, GateReason
 from ..reports import json_text
-from ..types import GateStatus
+from ..types import GateStatus, require_command_id
 
 
 DEFAULT_OUTPUT_BYTES = 256 * 1024
@@ -48,8 +48,7 @@ class CheckCommand:
             isinstance(value, str) and value and "\0" not in value for value in self.argv
         ):
             raise ValueError("a check requires a NUL-free argv array")
-        if not re.fullmatch(r"[a-z][a-z0-9-]{1,49}", self.command_id):
-            raise ValueError("invalid check command ID")
+        require_command_id(self.command_id)
         if type(self.timeout_seconds) is not int or not 1 <= self.timeout_seconds <= 3600:
             raise ValueError("check timeout must be 1–3600 seconds")
         if type(self.required) is not bool:
