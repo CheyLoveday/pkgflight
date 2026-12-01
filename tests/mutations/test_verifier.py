@@ -80,6 +80,9 @@ def test_offline_verifier_accepts_real_candidate_and_refuses_mutations(
             assert result.status is DecisionStatus.INCOMPLETE and result.reason_code == "missing_evidence"
         elif mode == "negative":
             assert result.status is DecisionStatus.BLOCKED and result.reason_code == "negative_gate"
+            (dest / wheel).write_bytes(b"altered distribution")
+            damaged = verify_candidate(dest)
+            assert damaged.status is DecisionStatus.INVALID and damaged.reason_code == "artifact_digest"
         else:
             assert result.status is DecisionStatus.INVALID, (mode, result)
         if mode in {"swapped", "bit", "fake_pass", "config", "symlink"}:
