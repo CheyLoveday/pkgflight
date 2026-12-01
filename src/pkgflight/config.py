@@ -44,6 +44,7 @@ class LoadedPolicyV1:
     raw_sha256: str
     resolved_sha256: str
     config_path: str
+    distribution_spelling: str
 
 
 def required_gates(policy: PolicyV1, stage: QualificationStage) -> tuple[GateId, ...]:
@@ -89,7 +90,7 @@ def _validate_semantics(config: dict) -> None:
     policy["extra_required_gates"] = [gate.value for gate in gates]
 
 
-def load_policy(raw_toml: bytes) -> PolicyV1:
+def _parse_policy(raw_toml: bytes) -> tuple[PolicyV1, str]:
     if len(raw_toml) > MAX_CONFIG_BYTES:
         raise PkgFlightError(ErrorCode.CONFIG_INVALID, "Configuration exceeds its read limit.")
     schema = json.loads(files("pkgflight").joinpath("contracts", SCHEMA_NAME).read_text(encoding="utf-8"))
@@ -97,8 +98,9 @@ def load_policy(raw_toml: bytes) -> PolicyV1:
     try:
         config = tomllib.loads(raw_toml.decode("utf-8"))
         validator.validate(config)
+        distribution_spelling = config["project"]["distribution"]
         _validate_semantics(config)
-        return PolicyV1.from_dict(config)
+        return PolicyV1.from_dict(config), distribution_spelling
     except ValidationError as error:
         location = ".".join(map(str, error.absolute_path)) or "configuration root"
         raise PkgFlightError(ErrorCode.CONFIG_INVALID, f"Config schema violation at {location}.") from error
@@ -106,6 +108,10 @@ def load_policy(raw_toml: bytes) -> PolicyV1:
         raise PkgFlightError(ErrorCode.CONFIG_INVALID, "Configuration is not valid UTF-8 TOML.") from error
     except (ValueError, TypeError) as error:
         raise PkgFlightError(ErrorCode.CONFIG_INVALID, str(error)) from error
+
+
+def load_policy(raw_toml: bytes) -> PolicyV1:
+    return _parse_policy(raw_toml)[0]
 
 
 def resolved_policy_bytes(policy: PolicyV1) -> bytes:
@@ -141,5 +147,5 @@ def load_repository_policy(root: Path, explicit: Path | None = None) -> LoadedPo
         raise PkgFlightError(
             ErrorCode.CONFIG_INVALID, "The selected config must be a safe regular file inside the repository.",
         ) from error
-    policy = load_policy(raw_toml)
-    return LoadedPolicyV1(policy, _sha256(raw_toml), _sha256(resolved_policy_bytes(policy)), path)
+    policy, spelling = _parse_policy(raw_toml)
+    return LoadedPolicyV1(policy, _sha256(raw_toml), _sha256(resolved_policy_bytes(policy)), path, spelling)

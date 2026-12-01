@@ -161,6 +161,8 @@ class FindingV1:
 class InventoryV1:
     distribution: str | None = None
     version: str | None = None
+    raw_distribution: str | None = None
+    raw_version: str | None = None
     requires_python: str | None = None
     build_backend: str | None = None
     build_requires: tuple[str, ...] = ()
@@ -182,6 +184,12 @@ class InventoryV1:
             object.__setattr__(self, "distribution", normalize_distribution_name(self.distribution))
         if self.version is not None:
             object.__setattr__(self, "version", normalize_version(self.version))
+        if self.raw_distribution is not None and normalize_distribution_name(
+            self.raw_distribution
+        ) != self.distribution:
+            raise ValueError("raw and normalised distribution observations disagree")
+        if self.raw_version is not None and normalize_version(self.raw_version) != self.version:
+            raise ValueError("raw and normalised version observations disagree")
         for name in ("commit", "tag_commit"):
             sha = getattr(self, name)
             if sha is not None and re.fullmatch(r"[0-9a-f]{40}", sha) is None:
