@@ -166,7 +166,7 @@ def _installed(stdout: bytes, expected: DistributionMetadata, targets: tuple[str
     return InstalledMetadata(name, version, requires, imports)
 
 
-def _install_one(kind, artifact, local, expected, targets, scripts, extra, cwd, environment, deadline):
+def _install_one(kind, artifact, local, expected, targets, scripts, extra, cwd, environment, deadline, interpreter):
     steps = []
     installed = None
 
@@ -182,7 +182,7 @@ def _install_one(kind, artifact, local, expected, targets, scripts, extra, cwd, 
 
     try:
         venv = cwd / "venv"
-        run("venv", (sys.executable, "-I", "-m", "venv", "--without-pip", str(venv)))
+        run("venv", (str(interpreter), "-I", "-m", "venv", "--without-pip", str(venv)))
         python = venv / "bin" / "python"
         pip = (sys.executable, "-I", "-m", "pip", "--python", str(python))
         target = str(local) if extra is None else f"{expected.name}[{extra}] @ {local.as_uri()}"
@@ -212,6 +212,7 @@ def _install_one(kind, artifact, local, expected, targets, scripts, extra, cwd, 
 
 def verify_installs(
     root: Path, build: BuildReceipt, wheelhouse: Path, *, approved: bool, timeout_seconds: int = 240,
+    python_executable: Path | None = None,
 ) -> InstallQualification:
     if approved is not True:
         raise InstallError("install_not_approved")
@@ -224,10 +225,9 @@ def verify_installs(
     assert qualified.wheel is not None and qualified.sdist is not None
     settings = load_repository_policy(root).policy.settings
     targets = tuple(settings["project"]["import_targets"])
-    python_version = platform.python_version()
-    if (platform.python_implementation() != "CPython" or python_version not in SOURCE_PYTHON_MATRIX
-            or python_version.rsplit(".", 1)[0] not in settings["project"]["supported_python"]):
-        raise InstallError("install_python_unsupported")
+    interpreter = Path(os.path.abspath(python_executable or sys.executable))
+    if interpreter.resolve().is_relative_to(root):
+        raise InstallError("install_python_inside_source")
     scripts = tuple(name for group, name, _ in qualified.entry_points if group in ("console_scripts", "gui_scripts"))
     extras = qualified.wheel.extras
     raw: tuple[tuple[str, ArtifactFile, DistributionMetadata], ...] = (
@@ -243,6 +243,26 @@ def verify_installs(
         inputs = scratch / "inputs"
         inputs.mkdir()
         deadline = monotonic() + timeout_seconds
+        python_version, host = platform.python_version(), platform.platform()
+        implementation = platform.python_implementation()
+        if python_executable is not None:
+            probe = scratch / "probe"
+            probe.mkdir()
+            command = (str(interpreter), "-I", "-c",
+                       "import json, platform; print(json.dumps([platform.python_version(), "
+                       "platform.platform(), platform.python_implementation()]))")
+            evidence, stdout = _run_step("interpreter", command, probe, offline_environment(wheels, probe), deadline)
+            try:
+                if evidence.result != "passed":
+                    raise ValueError
+                python_version, host, implementation = json.loads(stdout)
+                if not all(isinstance(value, str) and value for value in (python_version, host, implementation)):
+                    raise ValueError
+            except (TypeError, ValueError) as error:
+                raise InstallError("install_python_unavailable") from error
+        if (implementation != "CPython" or python_version not in SOURCE_PYTHON_MATRIX
+                or python_version.rsplit(".", 1)[0] not in settings["project"]["supported_python"]):
+            raise InstallError("install_python_unsupported")
         for kind, artifact, expected in raw:
             local = inputs / artifact.path.name
             local.write_bytes(artifact.read())
@@ -256,11 +276,11 @@ def verify_installs(
                 work.mkdir()
                 environment = offline_environment(wheels, work)
                 receipt = _install_one(kind, artifact, local, expected, targets, scripts, extra, work,
-                                       environment, deadline)
+                                       environment, deadline, interpreter)
                 if extra is None:
                     base_passed = receipt.passed
                 receipts.append(receipt)
-    return InstallQualification(build.subject_sha256, python_version, platform.platform(), metadata.version("pip"),
+    return InstallQualification(build.subject_sha256, python_version, host, metadata.version("pip"),
                                 extras, tuple(receipts), scripts)
 
 

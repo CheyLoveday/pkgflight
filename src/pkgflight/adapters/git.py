@@ -239,6 +239,15 @@ def read_committed_file(root: Path, commit: str, path: str, *, max_bytes: int) -
     return _verified_blob(git, digest, max_bytes)
 
 
+def repository_origin(root: Path) -> str:
+    """Observe the locally configured origin without contacting GitHub or a remote."""
+    output = _Git(root.resolve(strict=True)).run("config", "--local", "--get", "remote.origin.url",
+                                               max_output_bytes=4096, missing=(1,))
+    if output is None:
+        raise GitObservationError("repository origin is unavailable")
+    return output.decode("utf-8").removesuffix("\n")
+
+
 def copy_committed_source(root: Path, commit: str, destination: Path) -> str:
     """Copy exact regular blob bytes from a reviewed commit into a fresh directory."""
     if not re.fullmatch(r"[0-9a-f]{40}", commit):

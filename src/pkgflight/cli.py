@@ -96,8 +96,14 @@ def _parser() -> ArgumentParser:
     candidate = commands.add_parser("candidate", help="qualify and seal a distribution candidate")
     candidate.add_argument("--repo", type=Path, required=True)
     candidate.add_argument("--plan", type=Path, required=True)
-    _add_output(candidate, required=True, directory=True)
-    candidate.set_defaults(service=services.unimplemented)
+    candidate.add_argument("--plan-digest", help="explicitly approve the reviewed plan bytes")
+    candidate.add_argument("--wheelhouse", type=Path, required=True, help="trusted local directory of pinned wheels")
+    candidate.add_argument("--python", type=Path, action="append", default=[],
+                           help="trusted interpreter executable for one declared cell; repeat for each cell")
+    candidate.add_argument("--repository", help="credential-free HTTPS repository locator (defaults to local Git origin)")
+    candidate.add_argument("--output", type=Path, required=True, metavar="DIR")
+    _add_format(candidate)
+    candidate.set_defaults(service=services.candidate, replace_output=False, output_directory=True)
 
     for name, help_text in (
         ("verify", "verify sealed candidate evidence offline"),
