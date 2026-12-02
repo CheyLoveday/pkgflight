@@ -45,6 +45,7 @@ class VerificationResult:
     reason_code: str
     location: str | None = None
     witness: dict | None = None
+    artifact_digests: tuple[tuple[str, str], ...] = ()
 
     def to_dict(self) -> dict:
         return {"schema_version": "pkgflight-verification/v1", "status": self.status.value,
@@ -344,4 +345,5 @@ def verify_candidate(root: Path, *, expected_id: str | None = None) -> Verificat
         return VerificationResult(DecisionStatus.INVALID, observed_id, "invalid_candidate_evidence")
     witness = {"schema_version": "pkgflight-verifier-witness/v1", "gate_id": "G12", "status": "pass",
                "candidate_id": observed_id, "manifest_sha256": digest(raw_manifest)}
-    return VerificationResult(DecisionStatus.QUALIFIED, observed_id, "verified", witness=witness)
+    return VerificationResult(DecisionStatus.QUALIFIED, observed_id, "verified", witness=witness,
+                              artifact_digests=tuple(sorted(roles.items())))

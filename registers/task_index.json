@@ -108,6 +108,40 @@
       "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46770128555",
       "experiment": "separate-rebuild-comparison",
       "merge_revision": "ac6de3c93c58205883a88601870862c72bdeed97"
+    },
+    {
+      "id": "PF-W05-T01",
+      "status": "tested_draft",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/11",
+      "tested_revision": "cd6fd345a23f8471777f1b78cb040ddc30a2895e",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46770955612"
+    },
+    {
+      "id": "PF-W05-T02",
+      "status": "tested_draft",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/12",
+      "tested_revision": "e4d48efc987aabb5743dac01c9caabdc1c1b145a",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46771765927",
+      "gate_evidence": [
+        "G11"
+      ]
+    },
+    {
+      "id": "PF-W05-T03",
+      "status": "tested_draft",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/13",
+      "tested_revision": "87843211ca5b3c0c3d9c3c9e941866a1fdb5a247",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46773746919",
+      "gate_evidence": [
+        "G12"
+      ]
+    },
+    {
+      "id": "PF-W05-T04",
+      "status": "tested_draft",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/14",
+      "tested_revision": "9ae763aca0d8a85e110d7e3a78883e6cfe2c3e03",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46773807626"
     }
   ],
   "w04_merged_workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46770465269"

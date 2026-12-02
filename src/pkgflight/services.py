@@ -133,6 +133,14 @@ def verify(args: Namespace) -> CommandResult:
                          _DECISION_EXITS[result.status])
 
 
+def report(args: Namespace) -> CommandResult:
+    from .lifecycle import report_candidate
+
+    result = report_candidate(args.candidate, expected_id=args.expected_id)
+    return CommandResult(f"Candidate {result.status} ({result.state})\nPublication {result.publication}",
+                         result.to_dict(), _DECISION_EXITS[result.status])
+
+
 def _static_inspection(args: Namespace, *, load_config: bool) -> CommandResult:
     from .inventory import inspect_project as observe_project
     from .paths import UnsafePathError, open_regular, validate_paths

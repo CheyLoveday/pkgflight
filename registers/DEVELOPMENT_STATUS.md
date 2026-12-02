@@ -1,6 +1,6 @@
 # PkgFlight development receipts
 
-The original design bundle and AGY inventory are dated evidence. Use Git history to resolve the introducing SHA for each checkpoint. [The task execution index](task_index.json) binds W03 and W04 records to reviewed revisions and hosted outcomes. Protected registry operations and human release sign-off remain open.
+The original design bundle and AGY inventory are dated evidence. Use Git history to resolve the introducing SHA for each checkpoint. [The task execution index](task_index.json) binds W03, W04 and W05 records to reviewed revisions and hosted outcomes. Protected registry operations and human release sign-off remain open.
 
 ## W00 — Local development baseline
 
@@ -171,3 +171,11 @@ The manifest tests compare the historical example and runtime subject against an
 `verify` recomputes the canonical ID, policy, raw artifact bytes and length, archive and metadata observations, gate receipt binding and declared install coverage with no source checkout. It observes G12 independently and returns distinct typed results for missing, negative and invalid evidence. Its directory descriptor pins the candidate root and all child reads refuse links and special files. The optional expected ID enables a separate trust anchor.
 
 Twenty-four targeted macOS CPython 3.11.13 tests passed. The controls cover a swapped distribution, a one-bit mutation, a changed passing gate claim, changed config bytes, an extraneous symlink, a missing receipt and a witnessed negative gate. A clean wheel-installed verifier with only its venv on PATH ran after deleting the synthetic source checkout and observed G12. The same installed command refused changed bytes with exit 5. The source suite also denies subprocess and socket creation during verification. [Tamper tests](../tests/mutations/test_verifier.py) · [Installed smoke](../tests/smoke/installed_artifacts.py) · [Directory-relative operations](https://docs.python.org/3.11/library/os.html#paths-relative-to-directory-descriptors)
+
+## PF-W05-T04 — Append-only lifecycle observations
+
+Receipt filenames bind the candidate and event IDs. Exact retries reuse the existing bytes, and a changed retry refuses. The report verifies the bundle first and replays sequenced observations through the legal transition reducer. The reducer requires separately verified TestPyPI, GitHub and PyPI witnesses before advancing the respective states or claiming publication. It compares observed release artifact hashes with the sealed pair.
+
+Eighteen focused CPython 3.11.13 tests passed, including deterministic replay, a byte-identical retry, a conflicting retry, a foreign candidate, an out-of-order production observation and a forged approval. An additional CLI run built one pair and performed separate real wheel and sdist installs on CPython 3.11.13, 3.12.3 and 3.13.13. Offline verification and the lifecycle report passed, with the standalone candidate reporting `NOT_PUBLISHED`. The provider outcomes in the lifecycle unit tests use explicit synthetic trusted witnesses. [Lifecycle tests](../tests/unit/test_lifecycle.py) · [Receipt storage](../src/pkgflight/evidence/receipts.py)
+
+The final verifier review reproduced a negative gate masking a damaged artifact and added a regression. The corrected verifier rehashes the raw pair before returning a blocking gate result. A fresh Git-archive replay rechecked the exact candidate sealed across all three interpreters. The four implementation draft heads passed on Ubuntu CPython 3.11.13, 3.12.3 and 3.13.13. The full stack ran 179 tests per job, plus offline installed-package smoke tests. [Corrected verifier run](https://github.com/CheyLoveday/pkgflight/actions/runs/46773746919) · [Full implementation run](https://github.com/CheyLoveday/pkgflight/actions/runs/46773807626)

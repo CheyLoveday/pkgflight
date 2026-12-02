@@ -36,6 +36,9 @@ def test_offline_verifier_accepts_real_candidate_and_refuses_mutations(
     assert main(["verify", "--candidate", str(candidate), "--expected-id", candidate_id_value, "--format=json"]) == 0
     good = json.loads(capsys.readouterr().out)
     assert good["status"] == "QUALIFIED" and good["witness"]["gate_id"] == "G12"
+    assert main(["report", "--candidate", str(candidate), "--format=json"]) == 0
+    lifecycle = json.loads(capsys.readouterr().out)
+    assert lifecycle["status"] == "QUALIFIED" and lifecycle["publication"] == "NOT_PUBLISHED"
 
     pristine = read_json((candidate / "candidate.json").read_bytes())
     wheel = next(row["path"] for row in pristine["subject"]["artifacts"] if row["role"] == "wheel")
@@ -85,3 +88,6 @@ def test_offline_verifier_accepts_real_candidate_and_refuses_mutations(
         if mode in {"swapped", "bit", "fake_pass", "config", "symlink"}:
             assert main(["verify", "--candidate", str(dest), "--format=json"]) == 5
             capsys.readouterr()
+    assert main(["report", "--candidate", str(tmp_path / "bit"), "--format=json"]) == 5
+    broken = json.loads(capsys.readouterr().out)
+    assert broken["verification"]["reason_code"] == "artifact_digest"
