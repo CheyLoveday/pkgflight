@@ -4,7 +4,7 @@
     "path": "docs/design/PkgFlight_Dev_Bundle_20261104/task_index.json",
     "sha256": "d5089c8adfa0c41a88f3c37c5e10aaa4250a1d8e2e38b2e401129cfe992e8bee"
   },
-  "recorded_on": "2026-12-01",
+  "recorded_on": "2026-12-02",
   "w03_merged_workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46762959371",
   "hosted_python": [
     "3.11.13",
@@ -146,6 +146,51 @@
       "tested_revision": "fd9def38af95b095bd09037ca6e4ba3761405e1a",
       "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46775239983",
       "merge_revision": "fbe703f21fa14fed7e3f2bb161bbe4648ff068f1"
+    },
+    {
+      "id": "PF-W06-T01",
+      "status": "tested_draft",
+      "evidence_scope": "offline",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/15",
+      "tested_revision": "6f93aafab477e896d62415f46fd8e8a6f67351cc",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46776320081"
+    },
+    {
+      "id": "PF-W06-T02",
+      "status": "tested_draft",
+      "evidence_scope": "mock_http",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/16",
+      "tested_revision": "f2cebab8c1527a01dd8449957e0bc57ddbdd4a27",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46777024638"
+    },
+    {
+      "id": "PF-W06-T03",
+      "status": "tested_draft",
+      "evidence_scope": "mock_and_live_g13",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/17",
+      "tested_revision": "c2310ddf8b61e770ac232fabdfb024444edcb7c4",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46777279042",
+      "live_acceptance": {
+        "gate": "G13",
+        "status": "pass",
+        "testpypi_release": "https://test.pypi.org/project/pkgflight-g13-cheyloveday-20261202/0.1.0/",
+        "candidate_id": "sha256:d6bae235995fa323ad9ce18eb13100490f7bbeba5582c3d7769dced1f146d3ef",
+        "observed_at": "2026-12-02T05:38:21.596717+00:00",
+        "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46818424744",
+        "workflow_revision": "157b73133ea1632225b201e7bc0e66e0331b82c1",
+        "receipt": "PF-W06-T03-live-g13.json",
+        "receipt_sha256": "sha256:2deb2ab4198a41242c784e2ffcbdae5c559461639e73f3d4c96f74f85a074656",
+        "receipt_artifact_id": 15574298154,
+        "first_attempt": "https://github.com/CheyLoveday/pkgflight/actions/runs/46817123561"
+      }
+    },
+    {
+      "id": "PF-W06-T04",
+      "status": "tested_draft",
+      "evidence_scope": "mock_readback_and_custody",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/18",
+      "tested_revision": "0aa7aa51eb5c5eb880f44cfaf4eb50134d075727",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46777820123"
     }
   ],
   "w04_merged_workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46770465269",

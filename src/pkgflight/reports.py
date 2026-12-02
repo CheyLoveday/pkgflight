@@ -1,6 +1,9 @@
 """Deterministic static observations and report projections."""
 
+from collections.abc import Callable
+from datetime import datetime
 import json
+from pathlib import Path
 import platform
 from typing import TYPE_CHECKING
 
@@ -10,10 +13,23 @@ from .types import (
 )
 
 if TYPE_CHECKING:
+    from .adapters.indexes import ReadbackResult
     from .adapters.runner import CommandObservation
     from .config import LoadedPolicyV1
+    from .evidence.handoff import ArtifactLocator
     from .gates.profiles import ProfilePlan
     from .gates.source import SourceAssessment
+
+
+def release_handoff(
+    root: Path, expected_id: str, *, stage: "ReadbackResult | None", locator: "ArtifactLocator | None",
+    fetch_archive: Callable[["ArtifactLocator", int], bytes] | None, checked_at: datetime, review_until: datetime,
+) -> dict:
+    """Prepare a release review packet from an independently verified bundle and stage readback."""
+    from .evidence.handoff import make_handoff
+
+    return make_handoff(root, expected_id, stage=stage, locator=locator, fetch_archive=fetch_archive,
+                        checked_at=checked_at, review_until=review_until)
 
 
 def _source_observation(inventory: InventoryV1) -> str:
