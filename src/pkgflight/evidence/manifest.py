@@ -126,9 +126,23 @@ def prepare_bundle(
 
 def write_candidate(output: Path, source_root: Path, candidate: CandidateV1, files: Mapping[str, bytes]) -> None:
     document = candidate.to_dict()
+    validate_document(document, CANDIDATE)
     subject = document["subject"]
-    expected = {CONFIG_PATH, POLICY_PATH, SEAL_PATH, *(item["path"] for item in subject["artifacts"])}
-    expected.update(receipt_path(checksum) for gate in subject["gates"] for checksum in gate["evidence_sha256"])
-    if set(files) != expected:
+    if candidate_id(subject) != document["candidate_id"]:
+        raise EvidenceError("candidate_id_mismatch", "$.candidate_id")
+    expected = {CONFIG_PATH: subject["policy"]["config_sha256"], POLICY_PATH: subject["policy"]["resolved_sha256"],
+                SEAL_PATH: digest(canonical_bytes(seal_witness(document)))}
+    expected.update((item["path"], item["sha256"]) for item in subject["artifacts"])
+    expected.update((receipt_path(checksum), checksum)
+                    for gate in subject["gates"] for checksum in gate["evidence_sha256"])
+    snapshot = dict(files)
+    if set(snapshot) != set(expected):
         raise EvidenceError("unexpected_bundle_files")
-    publish_new_bundle(output, source_root, files, canonical_bytes(document))
+    for path, checksum in expected.items():
+        data = snapshot[path]
+        if type(data) is not bytes or digest(data) != checksum:
+            raise EvidenceError("bundle_content_mismatch", path)
+    for item in subject["artifacts"]:
+        if len(snapshot[item["path"]]) != item["size_bytes"]:
+            raise EvidenceError("bundle_content_mismatch", item["path"])
+    publish_new_bundle(output, source_root, snapshot, canonical_bytes(document))
