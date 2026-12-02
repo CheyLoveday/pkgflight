@@ -1,23 +1,34 @@
 """Exact-file staging contracts. Upload credentials belong to a protected runner."""
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
 from enum import StrEnum
+import json
 import os
 from pathlib import Path
 from time import monotonic, sleep
 from typing import Protocol
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, unquote, urlsplit
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
-from ..evidence.canonical import EvidenceError
+from packaging.utils import canonicalize_name
+from packaging.version import Version
+
+from ..evidence.canonical import EvidenceError, _pairs, canonical_bytes
 from ..evidence.manifest import MAX_SEALED_ARTIFACT_BYTES, digest
 from ..evidence.schema import CANDIDATE, read_document
 from ..evidence.verifier import _BundleReader, verify_candidate
 from ..paths import _directory
-from ..types import DecisionStatus, require_digest
+from ..types import DecisionStatus, GateId, GateResultV1, GateStatus, require_digest
 
 
 TESTPYPI = "testpypi"
 _TRANSIENT = {408, 429, 500, 502, 503, 504}
+_INDEX_HOST = "test.pypi.org"
+_FILE_HOST = "test-files.pythonhosted.org"
+_INDEX_JSON_LIMIT = 4 * 1024 * 1024
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +82,12 @@ class ListingTransport(Protocol):
 
 class StagingTransport(ListingTransport, Protocol):
     def upload(self, artifact: DistributionFile, content: bytes, *, timeout: float) -> None: ...
+
+
+class ReadbackTransport(ListingTransport, Protocol):
+    scope: str
+
+    def download(self, file: IndexFile, *, limit: int, timeout: float) -> bytes: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -229,3 +246,202 @@ def stage_candidate(
             break
     return result(StagingState.STAGING_INCOMPLETE,
                   "partial_or_unconfirmed" if observed or acknowledged or uncertain else "retry_exhausted", attempt)
+
+
+def _url(value: str, host: str) -> str:
+    try:
+        parts = urlsplit(value)
+        if (parts.scheme != "https" or parts.netloc != host or parts.query or parts.fragment
+                or any(character.isspace() or ord(character) < 32 for character in value)):
+            raise ValueError
+    except (TypeError, ValueError) as error:
+        raise EvidenceError("unexpected_testpypi_url") from error
+    return value
+
+
+def _file_url(value: str, filename: str) -> str:
+    _url(value, _FILE_HOST)
+    path = unquote(urlsplit(value).path)
+    pieces = path.split("/")
+    if (pieces[:2] != ["", "packages"] or pieces[-1] != filename or len(pieces) < 4
+            or any(part in {"", ".", ".."} or "\\" in part or any(ord(char) < 32 for char in part)
+                   for part in pieces[2:])):
+        raise EvidenceError("unexpected_testpypi_file_path")
+    return value
+
+
+def parse_testpypi_listing(payload: bytes, name: str, version: str) -> tuple[IndexFile, ...]:
+    """Read the version-specific Warehouse JSON metadata without following links."""
+    try:
+        if len(payload) > _INDEX_JSON_LIMIT:
+            raise EvidenceError("registry_metadata_limit")
+        document = json.loads(payload.decode("utf-8"), object_pairs_hook=_pairs)
+        info = document["info"]
+        if canonicalize_name(info["name"], validate=True) != name or info["version"] != version:
+            raise EvidenceError("remote_release_identity")
+        files = []
+        for row in document["urls"]:
+            filename, size = row["filename"], row["size"]
+            kind = "bdist_wheel" if filename.endswith(".whl") else "sdist" if filename.endswith(".tar.gz") else None
+            if (row["packagetype"] != kind or kind is None or row["yanked"] is not False
+                    or type(size) is not int or not 1 <= size <= MAX_SEALED_ARTIFACT_BYTES):
+                raise EvidenceError("remote_file_metadata")
+            url = _file_url(row["url"], filename)
+            checksum = require_digest("sha256:" + row["digests"]["sha256"])
+            files.append(IndexFile(filename, checksum, size, url))
+            if len(files) > 2:
+                raise EvidenceError("remote_file_conflict")
+        return tuple(files)
+    except EvidenceError:
+        raise
+    except (KeyError, TypeError, ValueError, AttributeError, RecursionError) as error:
+        raise EvidenceError("invalid_registry_metadata") from error
+
+
+class _NoRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+class TestPyPIReader:
+    """Read-only Warehouse transport. Callers must explicitly enable live access."""
+
+    __test__ = False
+    index = TESTPYPI
+    scope = "live"
+
+    def __init__(self, *, allow_live: bool) -> None:
+        if allow_live is not True:
+            raise EvidenceError("live_index_authority_required")
+        self.opener = build_opener(ProxyHandler({}), _NoRedirects())
+
+    def _get(self, url: str, limit: int, timeout: float) -> bytes:
+        deadline = monotonic() + timeout
+        request = Request(url, headers={"Accept-Encoding": "identity"}, method="GET")
+        try:
+            with self.opener.open(request, timeout=timeout) as response:
+                content = bytearray()
+                while True:
+                    if monotonic() >= deadline:
+                        raise RemoteError(None)
+                    chunk = response.read1(min(64 * 1024, limit + 1 - len(content)))
+                    if not chunk:
+                        break
+                    content.extend(chunk)
+                    if len(content) > limit:
+                        raise EvidenceError("registry_file_size_limit")
+                if monotonic() > deadline:
+                    raise RemoteError(None)
+                return bytes(content)
+        except HTTPError as error:
+            error.close()
+            raise RemoteError(error.code) from error
+        except (URLError, TimeoutError, OSError) as error:
+            raise RemoteError(None) from error
+
+    def list_files(self, name: str, version: str, *, timeout: float) -> tuple[IndexFile, ...]:
+        if canonicalize_name(name, validate=True) != name or str(Version(version)) != version:
+            raise EvidenceError("remote_release_identity")
+        url = f"https://{_INDEX_HOST}/pypi/{quote(name, safe='')}/{quote(version, safe='')}/json"
+        return parse_testpypi_listing(self._get(_url(url, _INDEX_HOST), _INDEX_JSON_LIMIT, timeout), name, version)
+
+    def download(self, file: IndexFile, *, limit: int, timeout: float) -> bytes:
+        return self._get(_file_url(file.url, file.filename), limit, timeout)
+
+
+class ReadbackState(StrEnum):
+    VERIFIED = "VERIFIED"
+    STAGING_INCOMPLETE = "STAGING_INCOMPLETE"
+    CONFLICT = "CONFLICT"
+    FAILED = "FAILED"
+
+
+@dataclass(frozen=True, slots=True)
+class DownloadedFile:
+    role: str
+    filename: str
+    url: str
+    listed_sha256: str
+    downloaded_sha256: str
+    size_bytes: int
+
+
+@dataclass(frozen=True, slots=True)
+class ReadbackResult:
+    candidate_id: str
+    state: ReadbackState
+    reason_code: str
+    scope: str
+    manifest_sha256: str | None
+    name: str | None
+    version: str | None
+    observed_at: str
+    files: tuple[DownloadedFile, ...] = ()
+    attempts: int = 0
+
+    def to_dict(self) -> dict:
+        return {"schema_version": "pkgflight-stage-readback/v1", "index": TESTPYPI,
+                "candidate_id": self.candidate_id, "scope": self.scope, "state": self.state.value,
+                "reason_code": self.reason_code, "manifest_sha256": self.manifest_sha256,
+                "name": self.name, "version": self.version, "observed_at": self.observed_at,
+                "files": [asdict(item) for item in self.files], "attempts": self.attempts}
+
+    def gate(self) -> GateResultV1:
+        status = {ReadbackState.VERIFIED: GateStatus.PASS,
+                  ReadbackState.STAGING_INCOMPLETE: GateStatus.SKIP}.get(self.state, GateStatus.FAIL)
+        return GateResultV1(GateId.G13, "1", self.candidate_id, status, True,
+                            (digest(canonical_bytes(self.to_dict())),),
+                            "OK" if status is GateStatus.PASS else self.reason_code,
+                            "TestPyPI listed and served the exact sealed pair." if status is GateStatus.PASS
+                            else "TestPyPI readback did not establish the exact sealed pair.")
+
+
+def readback_candidate(
+    root: Path, expected_id: str, transport: ReadbackTransport,
+    *, retry: RetryPolicy = RetryPolicy(), clock: Callable[[], float] = monotonic,
+    pause: Callable[[float], None] = sleep, observed_at: datetime | None = None,
+) -> ReadbackResult:
+    require_digest(expected_id)
+    timestamp = observed_at if observed_at is not None else datetime.now(timezone.utc)
+    if timestamp.utcoffset() is None:
+        raise ValueError("readback timestamp must be timezone-aware")
+    observed = timestamp.astimezone(timezone.utc).isoformat()
+    scope = transport.scope
+    if transport.index != TESTPYPI or scope not in {"live", "mock"}:
+        raise EvidenceError("unexpected_readback_transport")
+    try:
+        candidate, _ = candidate_files(root, expected_id)
+    except (OSError, ValueError, RuntimeError):
+        return ReadbackResult(expected_id, ReadbackState.FAILED, "candidate_integrity",
+                              scope, None, None, None, observed)
+    budget = _Budget(retry, clock, pause)
+    downloaded = []
+
+    def result(state: ReadbackState, reason: str, attempt: int) -> ReadbackResult:
+        return ReadbackResult(expected_id, state, reason, scope, candidate.manifest_sha256,
+                              candidate.name, candidate.version, observed, tuple(downloaded), attempt)
+
+    for attempt in range(1, retry.attempts + 1):
+        downloaded.clear()
+        try:
+            listing = transport.list_files(candidate.name, candidate.version, timeout=budget.timeout())
+            matching = _matched(candidate, listing)
+            if len(matching) == len(candidate.artifacts):
+                for artifact in candidate.artifacts:
+                    remote = matching[artifact.filename]
+                    url = _file_url(remote.url, remote.filename)
+                    raw = transport.download(remote, limit=artifact.size_bytes, timeout=budget.timeout())
+                    checksum = digest(raw)
+                    downloaded.append(DownloadedFile(artifact.role, artifact.filename, url, remote.sha256,
+                                                     checksum, len(raw)))
+                    if len(raw) != artifact.size_bytes or checksum != artifact.sha256:
+                        return result(ReadbackState.CONFLICT, "remote_raw_digest_mismatch", attempt)
+                return result(ReadbackState.VERIFIED, "exact_pair_downloaded", attempt)
+        except EvidenceError as error:
+            return result(ReadbackState.CONFLICT, error.code, attempt)
+        except RemoteError as error:
+            if not error.transient and error.status != 404:
+                return result(ReadbackState.FAILED, "registry_read_denied", attempt)
+        if not budget.retry(attempt):
+            break
+    return result(ReadbackState.STAGING_INCOMPLETE, "staging_incomplete", attempt)
