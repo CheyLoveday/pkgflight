@@ -7,7 +7,7 @@ import pytest
 
 from pkgflight.config import load_policy, resolved_policy_bytes
 from pkgflight.evidence.canonical import EvidenceError, read_json
-from pkgflight.evidence.manifest import PRESEAL_GATES, candidate_id, digest, prepare_bundle, write_candidate
+from pkgflight.evidence.manifest import PRESEAL_GATES, candidate_id, digest, prepare_bundle, receipt_path, write_candidate
 from pkgflight.gates.evaluate import GateFact, GateReason
 from pkgflight.types import GateStatus
 
@@ -65,6 +65,19 @@ def test_raw_artifact_and_config_byte_identity_changes():
     with pytest.raises(EvidenceError, match="policy_digest_mismatch"):
         prepare_bundle(subject, config + b"\n", policy, artifacts, observations)
     assert prepare_bundle(*inputs(config + b"\n"))[0].candidate_id != one.candidate_id
+
+
+def test_writer_refuses_payload_changed_after_manifest_preparation(tmp_path):
+    candidate, files = prepare_bundle(*inputs())
+    source = tmp_path / "source"
+    source.mkdir()
+    output = tmp_path / "candidate"
+    gate = candidate.to_dict()["subject"]["gates"][0]
+    for path in ("artifacts/examplepkg-0.2.0-py3-none-any.whl", "receipts/config.toml",
+                 "receipts/seal.json", receipt_path(gate["evidence_sha256"][0])):
+        with pytest.raises(EvidenceError, match="bundle_content_mismatch"):
+            write_candidate(output, source, candidate, files | {path: files[path] + b"!"})
+        assert not output.exists()
 
 
 def test_missing_gate_wrong_role_and_mismatching_config_refuse():
