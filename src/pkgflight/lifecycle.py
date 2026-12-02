@@ -1,13 +1,13 @@
 """Reduce recorded observations against independently supplied authority."""
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .evidence.canonical import canonical_bytes
 from .evidence.manifest import digest
 from .evidence.receipts import Authority, EventKind, LifecycleEvent, PROVIDER, read_receipts
-from .evidence.verifier import VerificationResult, verify_candidate
+from .evidence.verifier import VerificationResult, read_checkpoint, verify_candidate
 from .types import CandidateState, DecisionStatus, StateTransitionV1, require_digest
 
 
@@ -52,6 +52,7 @@ class LifecycleResult:
     reason_code: str
     evidence_paths: tuple[str, ...]
     verification: VerificationResult | None
+    checkpoint: dict | None = None
 
     @property
     def publication(self) -> str:
@@ -64,6 +65,7 @@ class LifecycleResult:
             "publication": self.publication, "reason_code": self.reason_code,
             "evidence_paths": list(self.evidence_paths),
             "verification": self.verification.to_dict() if self.verification is not None else None,
+            "checkpoint": self.checkpoint,
         }
 
 
@@ -153,12 +155,14 @@ def reduce_lifecycle(
 
 def report_candidate(root: Path, *, expected_id: str | None = None) -> LifecycleResult:
     verification = verify_candidate(root, expected_id=expected_id)
+    checkpoint = read_checkpoint(root)
     if verification.status is not DecisionStatus.QUALIFIED:
         return LifecycleResult(verification.status, CandidateState.DISCOVERED, verification.candidate_id,
-                               verification.reason_code, (), verification)
+                               verification.reason_code, (), verification, checkpoint)
     try:
         observations = read_receipts(root)
     except (OSError, ValueError):
         return LifecycleResult(DecisionStatus.INVALID, CandidateState.CANDIDATE_SEALED, verification.candidate_id,
                                "invalid_lifecycle_receipt", ("candidate.json", "receipts/seal.json"), verification)
-    return reduce_lifecycle(verification.candidate_id, observations, verification=verification)
+    return replace(reduce_lifecycle(verification.candidate_id, observations, verification=verification),
+                   checkpoint=checkpoint)

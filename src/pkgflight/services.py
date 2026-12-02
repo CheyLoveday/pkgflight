@@ -122,7 +122,7 @@ def candidate(args: Namespace) -> CommandResult:
         raise PkgFlightError(ErrorCode.POLICY_BLOCKED, str(error)) from error
     except OSError as error:
         raise PkgFlightError(ErrorCode.EXECUTION_FAILED, "Candidate inputs or output could not be read safely.") from error
-    return CommandResult(f"Sealed {sealed.candidate_id}", sealed.to_dict())
+    return CommandResult(f"Sealed and verified {sealed.candidate_id}", sealed.to_dict())
 
 
 def verify(args: Namespace) -> CommandResult:

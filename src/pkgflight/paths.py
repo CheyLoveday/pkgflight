@@ -199,8 +199,7 @@ def publish_new_output(output: Path, source_root: Path, files: Mapping[str, byte
             raise
 
 
-def publish_new_bundle(output: Path, source_root: Path, files: Mapping[str, bytes], manifest: bytes) -> None:
-    """Claim a fresh bundle directory and publish its manifest as the final atomic write."""
+def _bundle_members(files: Mapping[str, bytes]) -> dict[str, dict[str, bytes]]:
     grouped: dict[str, dict[str, bytes]] = {}
     for relative in validate_paths(files):
         parts = relative_parts(relative)
@@ -208,6 +207,12 @@ def publish_new_bundle(output: Path, source_root: Path, files: Mapping[str, byte
             raise UnsafePathError("invalid bundle member")
         folder, filename = parts
         grouped.setdefault(folder, {})[filename] = files[relative]
+    return grouped
+
+
+def publish_new_bundle(output: Path, source_root: Path, files: Mapping[str, bytes], manifest: bytes) -> None:
+    """Claim a fresh bundle directory and publish its manifest as the final atomic write."""
+    grouped = _bundle_members(files)
     with _new_output_parent(output, source_root) as (target, parent):
         os.mkdir(target.name, 0o700, dir_fd=parent)
         try:
@@ -216,4 +221,27 @@ def publish_new_bundle(output: Path, source_root: Path, files: Mapping[str, byte
             write_output(target / "candidate.json", source_root, manifest)
         except BaseException:
             shutil.rmtree(target.name, dir_fd=parent)
+            raise
+
+
+def publish_checkpoint_bundle(
+    output: Path, source_root: Path, files: Mapping[str, bytes], manifest: bytes, checkpoint: str,
+) -> None:
+    """Publish into the claimed checkpoint root. Its manifest is the commit marker."""
+    grouped = _bundle_members(files)
+    target = Path(os.path.abspath(output))
+    if target.is_relative_to(source_root.resolve(strict=True)):
+        raise UnsafePathError("output must be outside the source tree")
+    with _directory(target) as directory:
+        if set(os.listdir(directory)) != {checkpoint}:
+            raise UnsafePathError("unexpected checkpoint directory contents")
+        created = []
+        try:
+            for folder, members in grouped.items():
+                publish_new_output(target / folder, source_root, members)
+                created.append(folder)
+            write_output(target / "candidate.json", source_root, manifest)
+        except BaseException:
+            for folder in created:
+                shutil.rmtree(folder, dir_fd=directory)
             raise

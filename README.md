@@ -28,7 +28,7 @@ pkgflight candidate --repo . --plan pkgflight-plan.json \
   --output pkgflight-candidate --format json
 ```
 
-The candidate uses the current interpreter by default. For a policy with multiple Python versions, repeat `--python /path/to/python` for every declared cell. Supply `--repository` if the local Git origin is unavailable or is not a credential-free HTTPS locator.
+The candidate uses the current interpreter by default. For a policy with multiple Python versions, repeat `--python /path/to/python` for every declared cell. Supply `--repository` if the local Git origin is unavailable or is not a credential-free HTTPS locator. The output's `run.json` records completed phases and any interruption. The candidate manifest appears after the prepared bundle passes independent verification.
 
 ```sh
 pkgflight verify --candidate pkgflight-candidate --format json
