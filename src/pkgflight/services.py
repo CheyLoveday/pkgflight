@@ -125,6 +125,14 @@ def candidate(args: Namespace) -> CommandResult:
     return CommandResult(f"Sealed {sealed.candidate_id}", sealed.to_dict())
 
 
+def verify(args: Namespace) -> CommandResult:
+    from .evidence.verifier import verify_candidate
+
+    result = verify_candidate(args.candidate, expected_id=args.expected_id)
+    return CommandResult(f"Verify {result.status} ({result.reason_code})", result.to_dict(),
+                         _DECISION_EXITS[result.status])
+
+
 def _static_inspection(args: Namespace, *, load_config: bool) -> CommandResult:
     from .inventory import inspect_project as observe_project
     from .paths import UnsafePathError, open_regular, validate_paths

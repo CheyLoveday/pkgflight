@@ -351,29 +351,39 @@ def _structure(scan: _MemberScan, filename: str, required: Iterable[str]) -> str
     return root
 
 
-def inspect_archive(artifact: ArtifactFile, kind: str, settings: Mapping) -> ArchiveReceipt:
+def inspect_archive_bytes(content: bytes, filename: str, kind: str, settings: Mapping) -> ArchiveReceipt:
     if kind not in ("wheel", "sdist"):
         raise ValueError("expected wheel or sdist")
     scan = _MemberScan(settings, kind)
     root = None
-    limit = min(settings["max_archive_bytes"], MAX_ARTIFACT_BYTES)
+    checksum = digest_bytes(content)
     try:
-        if artifact.size > limit:
+        if len(content) > min(settings["max_archive_bytes"], MAX_ARTIFACT_BYTES):
             raise _ArchiveError("archive_limit")
-        try:
-            content = artifact.read(max_bytes=limit)
-        except (OSError, RuntimeError, ValueError) as error:
-            raise _ArchiveError("artifact_unreadable_or_changed") from error
         reader = _scan_zip if kind == "wheel" else _scan_tar
         reader(content, scan)
         scan.check_prefixes()
-        root = _structure(scan, artifact.path.name, settings["required_files"])
+        root = _structure(scan, filename, settings["required_files"])
     except _ArchiveError as error:
         scan.issues.append(error.issue)
     except (EOFError, OSError, ValueError, RuntimeError, tarfile.TarError, zipfile.BadZipFile, zlib.error, struct.error):
         scan.issues.append(ArchiveIssue("invalid_archive"))
-    return ArchiveReceipt(kind, artifact.sha256, tuple(scan.members[name] for name in sorted(scan.members)),
+    return ArchiveReceipt(kind, checksum, tuple(scan.members[name] for name in sorted(scan.members)),
                           tuple(scan.issues), root, tuple(scan.paths), scan.container)
+
+
+def inspect_archive(artifact: ArtifactFile, kind: str, settings: Mapping) -> ArchiveReceipt:
+    if kind not in ("wheel", "sdist"):
+        raise ValueError("expected wheel or sdist")
+    limit = min(settings["max_archive_bytes"], MAX_ARTIFACT_BYTES)
+    if artifact.size > limit:
+        return ArchiveReceipt(kind, artifact.sha256, (), (ArchiveIssue("archive_limit"),), None, (), ())
+    try:
+        content = artifact.read(max_bytes=limit)
+    except (OSError, RuntimeError, ValueError):
+        return ArchiveReceipt(kind, artifact.sha256, (),
+                              (ArchiveIssue("artifact_unreadable_or_changed"),), None, (), ())
+    return inspect_archive_bytes(content, artifact.path.name, kind, settings)
 
 
 def inspect_pair(build: BuildReceipt, settings: Mapping) -> tuple[ArchiveReceipt, ArchiveReceipt]:

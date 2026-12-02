@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import tomllib
 import venv
@@ -48,7 +49,7 @@ else:
 """
 
 
-def check_repository_commands(console: str, work: Path, env: dict, fixture: Path) -> None:
+def check_repository_commands(console: str, work: Path, env: dict, fixture: Path) -> tuple[Path, Path, str]:
     repository = work / "fixture"
     shutil.copytree(fixture, repository)
     env = {key: value for key, value in env.items() if not key.startswith("GIT_")}
@@ -99,7 +100,9 @@ def check_repository_commands(console: str, work: Path, env: dict, fixture: Path
         'argv = ["python", "-c", "from pathlib import Path; assert Path(\'pyproject.toml\').exists()"]\n'
         'timeout_seconds = 10\nrequired = true'
     )
-    config.write_text(valid.replace("inspection-only", "pure-python").replace("commands = []", commands))
+    cell = f"{sys.version_info.major}.{sys.version_info.minor}"
+    config.write_text(valid.replace("inspection-only", "pure-python").replace("commands = []", commands)
+                      .replace('["3.11", "3.12", "3.13"]', json.dumps([cell])))
     git("add", "--", "pkgflight.toml")
     git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "approved policy")
     git("tag", "-f", "v0.2.0")
@@ -115,6 +118,38 @@ def check_repository_commands(console: str, work: Path, env: dict, fixture: Path
     document = json.loads(checked.stdout)
     assert document["decision"]["status"] == "QUALIFIED" and document["scope"] == "source"
     assert json.loads((output / "check.json").read_text()) == document
+    return repository, plan, approval
+
+
+def check_installed_verifier(artifact, wheelhouse, work, env, console, python, repository, plan, approval):
+    pip = ["-I", "-m", "pip", "install", "--no-index", "--find-links", str(wheelhouse)]
+    subprocess.run([python, *pip, "build==1.3.0"], cwd=work, env=env, check=True, timeout=60)
+    candidate = work / "candidate"
+    built = subprocess.run(
+        [console, "candidate", "--repo", str(repository), "--plan", str(plan), "--plan-digest", approval,
+         "--repository", "https://example.invalid/synthetic-fixture", "--wheelhouse", str(wheelhouse),
+         "--output", str(candidate), "--format=json"],
+        cwd=work, env=env, capture_output=True, text=True, timeout=120,
+    )
+    assert built.returncode == 0, built
+    identifier = json.loads(built.stdout)["candidate_id"]
+    shutil.rmtree(repository)
+    clean = work / "independent-verifier"
+    clean.mkdir()
+    environment = clean / "venv"
+    venv.EnvBuilder(with_pip=True).create(environment)
+    bin_directory = environment / "bin"
+    subprocess.run([str(bin_directory / "python"), *pip, str(artifact)], cwd=clean, env=env, check=True, timeout=60)
+    offline = {"PATH": str(bin_directory), "LANG": "C.UTF-8"}
+    verify = [str(bin_directory / "pkgflight"), "verify", "--candidate", str(candidate),
+              "--expected-id", identifier, "--format=json"]
+    checked = subprocess.run(verify, cwd=clean, env=offline, capture_output=True, text=True, timeout=30)
+    assert checked.returncode == 0 and json.loads(checked.stdout)["witness"]["gate_id"] == "G12", checked
+    wheel, = (candidate / "artifacts").glob("*.whl")
+    data = wheel.read_bytes()
+    wheel.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+    refused = subprocess.run(verify, cwd=clean, env=offline, capture_output=True, text=True, timeout=30)
+    assert refused.returncode == 5 and json.loads(refused.stdout)["reason_code"] == "artifact_digest", refused
 
 
 def check_install(
@@ -153,7 +188,9 @@ def check_install(
     )
     assert result.returncode == 4 and "DEPENDENCY_MISSING" in result.stderr, result
     assert not result.stdout and not destination.exists(), result
-    check_repository_commands(console, work, env, fixture)
+    repository, plan, approval = check_repository_commands(console, work, env, fixture)
+    if artifact.suffix == ".whl":
+        check_installed_verifier(artifact, wheelhouse, work, env, console, python, repository, plan, approval)
     print(f"Installed and exercised {artifact.name}")
 
 

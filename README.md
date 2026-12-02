@@ -30,6 +30,12 @@ pkgflight candidate --repo . --plan pkgflight-plan.json \
 
 The candidate uses the current interpreter by default. For a policy with multiple Python versions, repeat `--python /path/to/python` for every declared cell. Supply `--repository` if the local Git origin is unavailable or is not a credential-free HTTPS locator.
 
+```sh
+pkgflight verify --candidate pkgflight-candidate --format json
+```
+
+The verifier recomputes raw hashes and reads the bound receipts offline. Use `--expected-id` when an independently trusted candidate ID is available. A missing receipt returns exit 4, a negative gate returns exit 2, and altered evidence returns exit 5.
+
 `check` runs approved argv in a fresh copy of the reviewed Git commit for each command. It uses the caller's installed tool environment and writes `check.json` with source-phase evidence. Run only code you trust. The local runner bounds processes and output while relying on the host for filesystem and network isolation.
 
 ## Start here
