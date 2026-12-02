@@ -1,0 +1,13 @@
+status: experimental
+tags:
+  - python-packaging
+  - archive-audit
+  - installed-package-testing
+examples:
+  - Verify these exact wheel and sdist files have the right metadata and working installed entry points.
+  - Our tests pass from source but the installed wheel cannot load a data file. Check the actual distributions.
+related:
+  - build-python-distributions
+  - select-code-tests
+  - debug-code-systematically
+  - seal-python-release-candidate

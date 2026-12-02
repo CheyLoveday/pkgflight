@@ -1,0 +1,13 @@
+status: experimental
+tags:
+  - python-packaging
+  - pypi
+  - trusted-publishing
+  - release-staging
+examples:
+  - Upload this exact approved wheel and sdist to the disposable TestPyPI project through its configured workflow.
+  - Reconcile the state of this partial attempt before retrying the approved files.
+related:
+  - seal-python-release-candidate
+  - verify-python-index-release
+  - prepare-development-handover

@@ -1,0 +1,12 @@
+status: experimental
+tags:
+  - python-packaging
+  - release-candidate
+  - artifact-custody
+examples:
+  - Package these already tested wheel and sdist files so a reviewer can verify which bytes are authorised for staging.
+  - Check whether this offline candidate still matches the approved identity and install receipts.
+related:
+  - verify-python-distributions
+  - prepare-development-handover
+  - publish-python-distributions

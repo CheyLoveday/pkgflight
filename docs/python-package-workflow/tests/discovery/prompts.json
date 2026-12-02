@@ -1,0 +1,86 @@
+[
+  {
+    "id": "python-package-contract-direct",
+    "prompt": "Prepare the packaging contract for this CLI. Users install tool-kit, import toolkit, and run tk. Preserve those surfaces and document the backend and version source.",
+    "target_skill": "define-python-package-contract",
+    "should_activate": true,
+    "reason": "Establishes the installed package contract for a packaging migration"
+  },
+  {
+    "id": "python-package-contract-nearby",
+    "prompt": "Our package metadata and commands are already agreed. Turn these implementation tickets into small waves with dependencies and acceptance checks.",
+    "target_skill": "define-python-package-contract",
+    "should_activate": false,
+    "reason": "Planning uses the existing package contract as input"
+  },
+  {
+    "id": "python-package-build-direct",
+    "prompt": "Build the wheel and source archive from this reviewed Python commit into a clean output location. List the tools, files and SHA-256 digests.",
+    "target_skill": "build-python-distributions",
+    "should_activate": true,
+    "reason": "Produces an exact artifact set from source"
+  },
+  {
+    "id": "python-package-build-nearby",
+    "prompt": "I already have the wheel and sdist for this candidate. Check those exact files and run the installed command from both.",
+    "target_skill": "build-python-distributions",
+    "should_activate": false,
+    "reason": "Installed verification takes the existing files as its input"
+  },
+  {
+    "id": "python-package-verify-direct",
+    "prompt": "A JSON resource is present in the checkout, but users report it is missing after pip install. Check this wheel and sdist and exercise the resource from each install.",
+    "target_skill": "verify-python-distributions",
+    "should_activate": true,
+    "reason": "Checks artifact contents and actual installed use"
+  },
+  {
+    "id": "python-package-verify-nearby",
+    "prompt": "Compare two fresh builds from this fixed source and report whether the raw wheel and sdist bytes match.",
+    "target_skill": "verify-python-distributions",
+    "should_activate": false,
+    "reason": "The requested evidence is rebuild repeatability"
+  },
+  {
+    "id": "python-package-seal-direct",
+    "prompt": "Bundle these tested Python distributions and receipts so a reviewer can recheck the candidate ID and file hashes from the retained files alone.",
+    "target_skill": "seal-python-release-candidate",
+    "should_activate": true,
+    "reason": "Binds verified bytes and evidence for release custody"
+  },
+  {
+    "id": "python-package-seal-nearby",
+    "prompt": "Review this diff in our offline candidate verifier and report correctness issues and missing tests.",
+    "target_skill": "seal-python-release-candidate",
+    "should_activate": false,
+    "reason": "The requested output is a code review"
+  },
+  {
+    "id": "python-package-publish-direct",
+    "prompt": "Upload these approved files to our disposable TestPyPI project using its configured Trusted Publisher. Record the attempt.",
+    "target_skill": "publish-python-distributions",
+    "should_activate": true,
+    "reason": "Requests an authorised upload with exact artifacts and a target"
+  },
+  {
+    "id": "python-package-publish-nearby",
+    "prompt": "The upload job finished yesterday. Download the two files it sent and compare them with this candidate inventory.",
+    "target_skill": "publish-python-distributions",
+    "should_activate": false,
+    "reason": "The requested operation is read-only registry confirmation"
+  },
+  {
+    "id": "python-package-readback-direct",
+    "prompt": "Check whether TestPyPI serves both exact files for this name and version. Use the approved SHA-256s and tell me if either download differs.",
+    "target_skill": "verify-python-index-release",
+    "should_activate": true,
+    "reason": "Requires exact-version readback against independent expected bytes"
+  },
+  {
+    "id": "python-package-readback-nearby",
+    "prompt": "The reviewed wheel and sdist are ready. Trigger the approved upload workflow for the named target and return the run record.",
+    "target_skill": "verify-python-index-release",
+    "should_activate": false,
+    "reason": "The requested endpoint is the upload attempt"
+  }
+]

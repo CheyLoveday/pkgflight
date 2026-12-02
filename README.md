@@ -49,6 +49,7 @@ The report verifies the candidate before replaying lifecycle receipts. It shows 
 - [Current development receipts](registers/DEVELOPMENT_STATUS.md), [implementation plan](IMPLEMENTATION_PLAN.md) and [development contract](registers/CONTRACT_FREEZE.md).
 - [Original design bundle](docs/design/PkgFlight_Dev_Bundle_20261104/README.md). Read the [product contract](docs/design/PkgFlight_Dev_Bundle_20261104/spec/01_PRODUCT_CONTRACT.md) for scope and the [architecture](docs/design/PkgFlight_Dev_Bundle_20261104/spec/02_ARCHITECTURE.md) for proposed code boundaries.
 - [Wave checkpoints](docs/design/PkgFlight_Dev_Bundle_20261104/WAVES.md), [task tickets](docs/design/PkgFlight_Dev_Bundle_20261104/TASK_INDEX.md), and [acceptance tests](docs/design/PkgFlight_Dev_Bundle_20261104/ACCEPTANCE_TRACEABILITY.md).
+- [Reusable Python package workflow](docs/python-package-workflow/README.md), with the PkgFlight retrospective, an ODskills-style skill set and runbooks.
 
 ## Workspace layout
 

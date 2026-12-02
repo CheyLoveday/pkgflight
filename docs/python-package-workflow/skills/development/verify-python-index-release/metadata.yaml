@@ -1,0 +1,11 @@
+status: experimental
+tags:
+  - python-packaging
+  - registry-readback
+  - artifact-verification
+examples:
+  - Confirm that TestPyPI serves both exact approved files for this version and give me per-file hashes.
+  - Tell me which files this release actually served after a publish job timed out.
+related:
+  - seal-python-release-candidate
+  - publish-python-distributions

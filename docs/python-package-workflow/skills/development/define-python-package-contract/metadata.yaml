@@ -1,0 +1,12 @@
+status: experimental
+tags:
+  - python-packaging
+  - project-metadata
+  - packaging-migration
+examples:
+  - Turn this Python CLI repository into a package without changing the installed command or supported Python versions.
+  - Review the declared version source and owner of packaging metadata before we scaffold the new library.
+related:
+  - plan-development-work
+  - functional-core-design
+  - build-python-distributions

@@ -1,0 +1,13 @@
+status: experimental
+tags:
+  - python-packaging
+  - wheels
+  - source-distributions
+  - reproducibility
+examples:
+  - Build a wheel and an sdist from this reviewed commit and report the exact files and backend versions.
+  - Check whether two isolated builds of this fixed Python package produce the same archive bytes.
+related:
+  - define-python-package-contract
+  - verify-python-distributions
+  - debug-code-systematically
