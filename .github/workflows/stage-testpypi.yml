@@ -1,0 +1,136 @@
+name: Disposable TestPyPI G13 acceptance
+
+on:
+  push:
+    branches: [codex/pkgflight-g13-staging-20261202]
+    tags: [pkgflight-g13-stage-20261202]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pkgflight-g13-stage-20261202
+  cancel-in-progress: false
+
+env:
+  CANDIDATE_ARCHIVE: staging/live-g13-20261202/candidate.tar.gz
+  ARCHIVE_SHA256: 57a48c3c346ee9c5c273155507c8e78bca68769d0c3e99a1547a8ba15fbeecb3
+  CANDIDATE_ID: sha256:d6bae235995fa323ad9ce18eb13100490f7bbeba5582c3d7769dced1f146d3ef
+  PIP_CONFIG_FILE: /dev/null
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONPATH: src
+
+jobs:
+  qualify:
+    if: github.repository == 'CheyLoveday/pkgflight'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      artifact-id: ${{ steps.store.outputs.artifact-id }}
+      artifact-digest: ${{ steps.store.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12.3"
+      - name: Verify the sealed archive and rerun G12
+        run: |
+          printf '%s  %s\n' "$ARCHIVE_SHA256" "$CANDIDATE_ARCHIVE" | sha256sum --check --strict
+          tar -xzf "$CANDIDATE_ARCHIVE" -C "$RUNNER_TEMP"
+          python -m pip install --index-url https://pypi.org/simple --only-binary=:all: \
+            --require-hashes -r tests/requirements-ci.txt
+          python -m pkgflight verify --candidate "$RUNNER_TEMP/candidate" --expected-id "$CANDIDATE_ID" --format=json
+      - id: store
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: g13-verified-distributions
+          path: ${{ runner.temp }}/candidate/artifacts/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  publish:
+    needs: qualify
+    if: github.ref == 'refs/tags/pkgflight-g13-stage-20261202' && github.run_attempt == '1'
+    environment: testpypi
+    permissions:
+      id-token: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Require the immutable artifact ID
+        env:
+          ARTIFACT_ID: ${{ needs.qualify.outputs.artifact-id }}
+        shell: bash
+        run: '[[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.qualify.outputs.artifact-id }}
+          path: publish
+          digest-mismatch: error
+      - name: Check the exact pair and confirm the disposable project is absent
+        working-directory: publish
+        shell: bash
+        run: |
+          test "$(find . -mindepth 1 -maxdepth 1 -printf '.' | wc -c)" -eq 2
+          test "$(find . -mindepth 1 -maxdepth 1 -type f -printf '.' | wc -c)" -eq 2
+          sha256sum --check --strict <<'SHA'
+          1470f2382177995026622ce5eec3ec7a1081a4aedbafccca1dda994487554ea1  pkgflight_g13_cheyloveday_20261202-0.1.0.tar.gz
+          0e21b099676806c934e4181f3aa3fda2665115ec2f408dc2ab3163180187358f  pkgflight_g13_cheyloveday_20261202-0.1.0-py3-none-any.whl
+          SHA
+          status=$(curl --proto '=https' --silent --show-error --max-time 15 --output /dev/null \
+            --write-out '%{http_code}' 'https://test.pypi.org/pypi/pkgflight-g13-cheyloveday-20261202/json')
+          test "$status" = 404
+      - name: Publish the exact sealed pair to TestPyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: publish/
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: false
+          attestations: false
+
+  readback:
+    needs: [qualify, publish]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/tags/pkgflight-g13-stage-20261202' &&
+      (needs.publish.result == 'success' || needs.publish.result == 'failure') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12.3"
+      - name: Read both files back from TestPyPI and retain G13 evidence
+        run: |
+          printf '%s  %s\n' "$ARCHIVE_SHA256" "$CANDIDATE_ARCHIVE" | sha256sum --check --strict
+          tar -xzf "$CANDIDATE_ARCHIVE" -C "$RUNNER_TEMP"
+          python -m pip install --index-url https://pypi.org/simple --only-binary=:all: \
+            --require-hashes -r tests/requirements-ci.txt
+          python - "$RUNNER_TEMP" <<'PY'
+          import os
+          import sys
+          from pathlib import Path
+
+          from pkgflight.adapters.indexes import TestPyPIReader, readback_candidate
+          from pkgflight.evidence.canonical import canonical_bytes
+
+          root = Path(sys.argv[1])
+          result = readback_candidate(root / "candidate", os.environ["CANDIDATE_ID"], TestPyPIReader(allow_live=True))
+          receipt = {"readback": result.to_dict(), "gate": result.gate().to_dict()}
+          data = canonical_bytes(receipt)
+          (root / "g13.json").write_bytes(data)
+          sys.stdout.buffer.write(data)
+          sys.exit(0 if result.gate().status.value == "pass" else 1)
+          PY
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: live-g13-receipt
+          path: ${{ runner.temp }}/g13.json
+          if-no-files-found: error
+          retention-days: 30
