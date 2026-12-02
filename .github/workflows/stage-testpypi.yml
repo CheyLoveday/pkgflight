@@ -3,7 +3,7 @@ name: Disposable TestPyPI G13 acceptance
 on:
   push:
     branches: [codex/pkgflight-g13-staging-20261202]
-    tags: [pkgflight-g13-stage-20261202]
+    tags: [pkgflight-g13-stage-20261202-retry]
 
 permissions:
   contents: read
@@ -53,7 +53,7 @@ jobs:
 
   publish:
     needs: qualify
-    if: github.ref == 'refs/tags/pkgflight-g13-stage-20261202' && github.run_attempt == '1'
+    if: github.ref == 'refs/tags/pkgflight-g13-stage-20261202-retry' && github.run_attempt == '1'
     environment: testpypi
     permissions:
       id-token: write
@@ -94,7 +94,7 @@ jobs:
   readback:
     needs: [qualify, publish]
     if: >-
-      ${{ !cancelled() && github.ref == 'refs/tags/pkgflight-g13-stage-20261202' &&
+      ${{ !cancelled() && github.ref == 'refs/tags/pkgflight-g13-stage-20261202-retry' &&
       (needs.publish.result == 'success' || needs.publish.result == 'failure') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10

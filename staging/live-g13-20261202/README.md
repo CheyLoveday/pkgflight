@@ -43,6 +43,13 @@ authenticated TestPyPI registration. If an upload fails, read back the exact
 version before any recovery. A partial or conflicting pair stops the trial.
 This one-off trial does not close the W07 release candidate CI task.
 
+The first tagged run verified G12 and the exact on-runner files. TestPyPI
+rejected the OIDC exchange with `invalid-publisher` before upload. The account's
+Pending publishers list was empty at inspection. The retry uses the same
+candidate, distribution files, workflow filename, and environment. Its exact
+trigger is `pkgflight-g13-stage-20261202-retry`.
+[Initial tag run](https://github.com/CheyLoveday/pkgflight/actions/runs/46817123561)
+
 Provider documentation checked 2026-12-02.
 
 - [Pending TestPyPI publisher fields](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
