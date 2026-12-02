@@ -2,6 +2,7 @@
 
 from dataclasses import asdict
 from pathlib import Path
+import signal
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
@@ -13,9 +14,11 @@ from ..config import MAX_CONFIG_BYTES, resolved_policy_bytes
 from ..gates.artifacts import reconcile_metadata
 from ..gates.evaluate import GateFact, GateReason
 from ..paths import read_bytes, require_new_output
-from ..types import CandidateV1, GateId, GateStatus
+from ..types import CandidateV1, DecisionStatus, ErrorCode, GateId, GateStatus, PkgFlightError
 from .canonical import EvidenceError, canonical_bytes
+from .checkpoint import CandidateAttempt, InterruptedCandidate, candidate_signals
 from .manifest import digest, prepare_bundle, write_candidate
+from .verifier import verify_candidate
 
 
 _PRIVATE_ENV = {"HOME": "<isolated-home>", "TMPDIR": "<isolated-temp>",
@@ -69,6 +72,30 @@ def create_candidate(
     root = context.root
     require_new_output(output, root)
     locator = _repository(root, repository)
+    with candidate_signals():
+        attempt = CandidateAttempt(root, output, commit=context.inventory.commit, plan_sha256=digest(approved.content))
+        try:
+            return _qualify(approved, plan, approval, locator, attempt, wheelhouse, interpreters)
+        except KeyboardInterrupt as error:
+            signum = error.signum if isinstance(error, InterruptedCandidate) else signal.SIGINT
+            attempt.fail(4, signum=int(signum))
+            raise PkgFlightError(ErrorCode.EXECUTION_FAILED, "Candidate interrupted before qualification completed.") from error
+        except Exception as error:
+            if isinstance(error, PkgFlightError):
+                code = {
+                    ErrorCode.CONFIG_INVALID: 3, ErrorCode.ARGUMENT_INVALID: 3, ErrorCode.AUTHORITY_MISSING: 6,
+                    ErrorCode.EVIDENCE_INVALID: 5, ErrorCode.ARTIFACT_INVALID: 5,
+                    ErrorCode.POLICY_BLOCKED: 2, ErrorCode.SOURCE_UNRESOLVED: 2,
+                }.get(error.code, 4)
+            else:
+                code = 2 if isinstance(error, EvidenceError) else 4
+            attempt.fail(code)
+            raise
+
+
+def _qualify(approved, plan, approval, locator, attempt, wheelhouse, interpreters) -> CandidateV1:
+    context = approved.context
+    root = context.root
     source = execute_plan(approved)
     if source["decision"]["status"] != "QUALIFIED":
         raise EvidenceError("source_not_qualified")
@@ -78,16 +105,21 @@ def create_candidate(
         raise EvidenceError("source_policy_changed")
     settings = context.config.policy.settings
     with TemporaryDirectory(prefix="pkgflight-candidate-") as area:
-        staged = Path(area).resolve(strict=True) / "dist"
+        scratch = Path(area).resolve(strict=True)
+        staged = scratch / "dist"
+        attempt.enter("build")
         build = build_artifacts(root, source, staged, wheelhouse, approved=True)
+        attempt.enter("archives")
         metadata = reconcile_metadata(root, build)
         if not metadata.passed or metadata.wheel is None:
             raise EvidenceError("artifact_metadata_not_qualified")
+        attempt.enter("installs")
         reports = tuple(verify_installs(root, build, wheelhouse, approved=True, python_executable=python)
                         for python in (interpreters or (None,)))
         matrix = matrix_fact(settings["project"]["supported_python"], build, reports)
         if matrix.status is not GateStatus.PASS:
             raise EvidenceError("install_matrix_not_qualified")
+        attempt.enter("seal")
         wheel, sdist = build.wheel, build.sdist
         if set(staged.iterdir()) != {wheel.path, sdist.path}:
             raise EvidenceError("unexpected_build_files")
@@ -128,6 +160,14 @@ def create_candidate(
             observed[gate] = first.facts()[gate], {"python": first.python, "install": _json_value(asdict(test))}
         observed[GateId.G10] = matrix, {"reports": report_rows}
         candidate, files = prepare_bundle(subject, config, policy, artifacts, observed)
+        preview = scratch / "bundle"
+        write_candidate(preview, root, candidate, files)
+        attempt.enter("verify")
+        verified = verify_candidate(preview, expected_id=candidate.candidate_id)
+        if verified.status is not DecisionStatus.QUALIFIED or verified.witness is None:
+            raise PkgFlightError(ErrorCode.EVIDENCE_INVALID, "Independent verification refused the prepared candidate.")
         approve_plan(root, plan, approval)
-        write_candidate(output, root, candidate, files)
+        attempt.enter("publish_bundle")
+        write_candidate(attempt.output, root, candidate, files, verification=verified.witness)
+        attempt.complete(candidate.candidate_id)
         return candidate

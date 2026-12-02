@@ -22,9 +22,10 @@ from ..paths import _directory, relative_parts, validate_paths
 from ..reports import _read_command_records
 from ..types import DecisionStatus, GateId, GateStatus, PkgFlightError, require_digest
 from .canonical import MAX_JSON_BYTES, EvidenceError, canonical_bytes, read_json
+from .checkpoint import RUN_PATH, read_run
 from .manifest import (
-    CONFIG_PATH, MAX_SEALED_ARTIFACT_BYTES, POLICY_PATH, PRESEAL_GATES, SEAL_PATH,
-    candidate_id, digest, gate_subject, receipt_path, seal_witness,
+    CONFIG_PATH, MAX_SEALED_ARTIFACT_BYTES, POLICY_PATH, PRESEAL_GATES, SEAL_PATH, VERIFY_PATH,
+    candidate_id, digest, gate_subject, receipt_path, seal_witness, verification_witness,
 )
 from .schema import CANDIDATE, read_document
 
@@ -112,6 +113,16 @@ class _BundleReader:
 def _expect(ok: bool, code: str, location: str) -> None:
     if not ok:
         raise EvidenceError(code, location)
+
+
+def read_checkpoint(root: Path) -> dict | None:
+    """Read the optional operational journal. It confers no qualification."""
+    try:
+        with _directory(Path(os.path.abspath(root))) as descriptor:
+            return read_run(_BundleReader(descriptor).read(RUN_PATH))
+    except (OSError, ValueError):
+        pass
+    return None
 
 
 def _gate_records(reader: _BundleReader, subject: dict) -> tuple[dict, set[str], list[str]]:
@@ -327,7 +338,7 @@ def verify_candidate(root: Path, *, expected_id: str | None = None) -> Verificat
             expected = {"candidate.json", CONFIG_PATH, POLICY_PATH, SEAL_PATH, *evidence_paths,
                         *(item["path"] for item in subject["artifacts"])}
             sealed_paths = {path for path in paths if not path.startswith(EVENT_DIRECTORY + "/")}
-            _expect(not sealed_paths - expected, "unexpected_bundle_file", "$")
+            _expect(not sealed_paths - expected - {RUN_PATH, VERIFY_PATH}, "unexpected_bundle_file", "$")
             if expected - sealed_paths:
                 raise MissingEvidence("missing_evidence", min(expected - sealed_paths))
             if negative:
@@ -336,6 +347,10 @@ def verify_candidate(root: Path, *, expected_id: str | None = None) -> Verificat
             roles, scripts, extras = _artifact_records(artifacts, subject, policy, records["G07"]["observation"])
             _build_records(records, subject, roles)
             _matrix(records, source_sha, roles, scripts, extras, distribution, policy)
+            witness = verification_witness(manifest)
+            if VERIFY_PATH in paths:
+                _expect(read_json(reader.read(VERIFY_PATH), require_canonical=True) == witness,
+                        "verification_witness_mismatch", VERIFY_PATH)
     except (FileNotFoundError, MissingEvidence) as error:
         return VerificationResult(DecisionStatus.INCOMPLETE, observed_id, "missing_evidence",
                                   getattr(error, "location", "candidate.json"))
@@ -343,7 +358,5 @@ def verify_candidate(root: Path, *, expected_id: str | None = None) -> Verificat
         return VerificationResult(DecisionStatus.INVALID, observed_id, error.code, error.location)
     except (OSError, ValueError, TypeError, KeyError, RuntimeError, PkgFlightError, ExceptionGroup, ConfigParserError):
         return VerificationResult(DecisionStatus.INVALID, observed_id, "invalid_candidate_evidence")
-    witness = {"schema_version": "pkgflight-verifier-witness/v1", "gate_id": "G12", "status": "pass",
-               "candidate_id": observed_id, "manifest_sha256": digest(raw_manifest)}
     return VerificationResult(DecisionStatus.QUALIFIED, observed_id, "verified", witness=witness,
                               artifact_digests=tuple(sorted(roles.items())))

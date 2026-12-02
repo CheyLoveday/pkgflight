@@ -9,9 +9,10 @@ from packaging.utils import parse_sdist_filename, parse_wheel_filename
 from ..config import load_policy, resolved_policy_bytes
 from ..gates.evaluate import GateFact
 from ..gates.registry import RULES
-from ..paths import publish_new_bundle, relative_parts
+from ..paths import publish_checkpoint_bundle, publish_new_bundle, relative_parts
 from ..types import CandidateV1, GateId, GateResultV1, GateStatus, PkgFlightError
 from .canonical import EvidenceError, canonical_bytes
+from .checkpoint import RUN_PATH
 from .schema import CANDIDATE, validate_document
 
 
@@ -19,6 +20,7 @@ PRESEAL_GATES = tuple(GateId)[:11]
 CONFIG_PATH = "receipts/config.toml"
 POLICY_PATH = "receipts/policy.json"
 SEAL_PATH = "receipts/seal.json"
+VERIFY_PATH = "receipts/verification.json"
 MAX_SEALED_ARTIFACT_BYTES = 64 * 1024 * 1024
 _DOMAIN = b"pkgflight:candidate:v1\n"
 
@@ -47,6 +49,11 @@ def seal_witness(manifest: dict) -> dict:
         "candidate_id": manifest["candidate_id"],
         "manifest_sha256": digest(canonical_bytes(manifest)),
     }
+
+
+def verification_witness(manifest: dict) -> dict:
+    return {"schema_version": "pkgflight-verifier-witness/v1", "gate_id": "G12", "status": "pass",
+            "candidate_id": manifest["candidate_id"], "manifest_sha256": digest(canonical_bytes(manifest))}
 
 
 def _artifact_descriptor(role: str, filename: str, content: bytes, distribution: dict) -> dict:
@@ -124,7 +131,10 @@ def prepare_bundle(
     return candidate, files
 
 
-def write_candidate(output: Path, source_root: Path, candidate: CandidateV1, files: Mapping[str, bytes]) -> None:
+def write_candidate(
+    output: Path, source_root: Path, candidate: CandidateV1, files: Mapping[str, bytes],
+    *, verification: dict | None = None,
+) -> None:
     document = candidate.to_dict()
     validate_document(document, CANDIDATE)
     subject = document["subject"]
@@ -145,4 +155,11 @@ def write_candidate(output: Path, source_root: Path, candidate: CandidateV1, fil
     for item in subject["artifacts"]:
         if len(snapshot[item["path"]]) != item["size_bytes"]:
             raise EvidenceError("bundle_content_mismatch", item["path"])
-    publish_new_bundle(output, source_root, snapshot, canonical_bytes(document))
+    manifest = canonical_bytes(document)
+    if verification is None:
+        publish_new_bundle(output, source_root, snapshot, manifest)
+        return
+    if verification != verification_witness(document):
+        raise EvidenceError("verification_witness_mismatch", VERIFY_PATH)
+    snapshot[VERIFY_PATH] = canonical_bytes(verification)
+    publish_checkpoint_bundle(output, source_root, snapshot, manifest, RUN_PATH)
