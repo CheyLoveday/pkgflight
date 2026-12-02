@@ -146,6 +146,39 @@
       "tested_revision": "fd9def38af95b095bd09037ca6e4ba3761405e1a",
       "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46775239983",
       "merge_revision": "fbe703f21fa14fed7e3f2bb161bbe4648ff068f1"
+    },
+    {
+      "id": "PF-W06-T01",
+      "status": "tested_draft",
+      "evidence_scope": "offline",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/15",
+      "tested_revision": "6f93aafab477e896d62415f46fd8e8a6f67351cc",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46776320081"
+    },
+    {
+      "id": "PF-W06-T02",
+      "status": "tested_draft",
+      "evidence_scope": "mock_http",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/16",
+      "tested_revision": "f2cebab8c1527a01dd8449957e0bc57ddbdd4a27",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46777024638"
+    },
+    {
+      "id": "PF-W06-T03",
+      "status": "blocked_live_acceptance",
+      "evidence_scope": "mock_g13",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/17",
+      "tested_revision": "c2310ddf8b61e770ac232fabdfb024444edcb7c4",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46777279042",
+      "live_blocker": "Explicit approval for a disposable TestPyPI project and a configured staging identity."
+    },
+    {
+      "id": "PF-W06-T04",
+      "status": "tested_draft",
+      "evidence_scope": "mock_readback_and_custody",
+      "pull_request": "https://github.com/CheyLoveday/pkgflight/pull/18",
+      "tested_revision": "0aa7aa51eb5c5eb880f44cfaf4eb50134d075727",
+      "workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46777820123"
     }
   ],
   "w04_merged_workflow": "https://github.com/CheyLoveday/pkgflight/actions/runs/46770465269",

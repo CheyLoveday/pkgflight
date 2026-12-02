@@ -1,6 +1,6 @@
 # PkgFlight development receipts
 
-The original design bundle and AGY inventory are dated evidence. Use Git history to resolve the introducing SHA for each checkpoint. [The task execution index](task_index.json) binds W03, W04 and W05 records to reviewed revisions and hosted outcomes. Protected registry operations and human release sign-off remain open.
+The original design bundle and AGY inventory are dated evidence. Use Git history to resolve the introducing SHA for each checkpoint. [The task execution index](task_index.json) binds W03 through W06 records to reviewed revisions and hosted outcomes. Protected registry operations and human release sign-off remain open.
 
 ## W00 — Local development baseline
 
@@ -205,3 +205,5 @@ Three CPython 3.11.13 staging and readback tests passed. The loopback Warehouse 
 The handoff independently verifies the bundle, compares both observed TestPyPI hashes with its sealed artifact descriptors, and checks the bytes retrieved from the pinned custody archive. The packet records source, policy, G00–G13, both file identities, immutable GitHub artifact locator and review deadline. Human decision fields remain empty. The synthetic fixture uses an injected mock archive fetch and a loopback registry. Protected approval and real artifact custody are separate deployment steps.
 
 Three CPython 3.11.13 readback and handoff tests passed. A second reviewer context recreated the exact packet after removing the synthetic source checkout. Missing stage digests, expired retention, missing fetch, corrupt ZIP bytes and a ZIP missing the manifest all held the packet. GitHub's artifact API provides numeric IDs, archive digest and expiry. The packet records the stable endpoint instead of its temporary redirect. [Reviewer procedure](RELEASE_HANDOFF_TEMPLATE.md) · [Handoff tests](../tests/e2e/test_release_handoff.py) · [GitHub artifact API](https://docs.github.com/en/rest/actions/artifacts)
+
+The four W06 implementation heads passed all three hosted Ubuntu jobs. The complete stack passed 187 tests per interpreter, and both installed package smoke paths passed. A fresh Git archive of the implementation separately passed the loopback readback and handoff controls. The repository currently exposes only the development workflow. Live disposable TestPyPI acceptance and live artifact custody remain open and the packet tests establish mock review readiness. [Full implementation run](https://github.com/CheyLoveday/pkgflight/actions/runs/46777820123)
