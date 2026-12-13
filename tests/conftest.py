@@ -55,6 +55,7 @@ def candidate_inputs(fixture_repo, tmp_path, capsys):
         'timeout_seconds = 10\nrequired = true'
     )
     config.write_text(config.read_text().replace("inspection-only", "pure-python")
+                      .replace("pkgflight-config/v1", "pkgflight-config/v1.1")
                       .replace('["3.11", "3.12", "3.13"]', json.dumps([cell]))
                       .replace("commands = []", command))
     for args in (("add", "pkgflight.toml"),

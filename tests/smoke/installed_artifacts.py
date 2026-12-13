@@ -102,6 +102,7 @@ def check_repository_commands(console: str, work: Path, env: dict, fixture: Path
     )
     cell = f"{sys.version_info.major}.{sys.version_info.minor}"
     config.write_text(valid.replace("inspection-only", "pure-python").replace("commands = []", commands)
+                      .replace("pkgflight-config/v1", "pkgflight-config/v1.1")
                       .replace('["3.11", "3.12", "3.13"]', json.dumps([cell])))
     git("add", "--", "pkgflight.toml")
     git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-m", "approved policy")

@@ -16,6 +16,10 @@ from test_check_report import git
 
 
 def make_build(root, tmp_path, wheels):
+    policy = root / "pkgflight.toml"
+    policy.write_text(policy.read_text().replace(
+        "pkgflight-config/v1", "pkgflight-config/v1.1"
+    ).replace('["3.11", "3.12", "3.13"]', '["3.11", "3.12", "3.13", "3.14"]'))
     source = qualified_project(root, tmp_path / "plan.json")
     return build_artifacts(root, source, tmp_path / "artifacts", wheels, approved=True)
 
