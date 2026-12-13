@@ -43,7 +43,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^3\\.(11|12|13)$"
+            "pattern": "^3\\.(11|12|13|14)$"
           }
         }
       }

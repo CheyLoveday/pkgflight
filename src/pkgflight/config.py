@@ -75,7 +75,7 @@ def _validate_semantics(config: dict) -> None:
     project["distribution"] = normalize_distribution_name(project["distribution"])
     if any(not all(part.isidentifier() for part in target.split(".")) for target in project["import_targets"]):
         raise ValueError("import targets must be dotted Python identifiers")
-    if any(value not in {"3.11", "3.12", "3.13"} for value in project["supported_python"]):
+    if any(value not in {"3.11", "3.12", "3.13", "3.14"} for value in project["supported_python"]):
         raise ValueError("unsupported Python cell")
     commands = config["checks"]["commands"]
     if len({require_command_id(command["id"]) for command in commands}) != len(commands):

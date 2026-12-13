@@ -1,6 +1,7 @@
 """Inspect Python metadata and Git facts without importing the target project."""
 
 from pathlib import Path
+import re
 import tomllib
 
 from packaging.specifiers import SpecifierSet
@@ -16,6 +17,31 @@ MAX_PYPROJECT_BYTES = 1024 * 1024
 def _table(document: dict, name: str) -> dict:
     value = document.get(name, {})
     return value if isinstance(value, dict) else {}
+
+
+def _hatch_literal(root: Path, document: dict, tracked: tuple[str, ...]) -> str:
+    """Read the narrow Hatch regex layout without evaluating project code."""
+    backend = _table(document, "build-system")
+    hatch = _table(_table(document, "tool"), "hatch")
+    version = _table(hatch, "version")
+    path = version.get("path")
+    if (
+        backend != {"build-backend": "hatchling.build", "requires": ["hatchling==1.31.0"]}
+        or set(version) != {"path"}
+        or not isinstance(path, str)
+        or not re.fullmatch(r"src/[A-Za-z_]\w*/__about__\.py", path, re.ASCII)
+        or path not in tracked
+    ):
+        raise ValueError("unreviewed Hatch version configuration")
+    content = read_bytes(root, path, max_bytes=4096).decode("utf-8")
+    match = re.fullmatch(
+        r'(?:"""[^"\r\n]*"""\r?\n)?[\r\n]*'
+        r'__version__ *= *"([0-9]+\.[0-9]+\.[0-9]+)"[ \r\n]*',
+        content,
+    )
+    if not match or match[1] != normalize_version(match[1]):
+        raise ValueError("expected one canonical Hatch version literal")
+    return match[1]
 
 
 def _static_metadata(root: Path) -> tuple[dict, list[FindingV1]]:
@@ -40,7 +66,14 @@ def _static_metadata(root: Path) -> tuple[dict, list[FindingV1]]:
     except (KeyError, ValueError, TypeError):
         invalid("A valid project distribution name is required.")
     dynamic = project.get("dynamic", [])
-    if not isinstance(dynamic, list) or "version" in dynamic:
+    if dynamic == ["version"] and "version" not in project:
+        try:
+            value = _hatch_literal(root, document, inspect_git(root, None).tracked_paths)
+        except (GitObservationError, OSError, UnsafePathError, ValueError, TypeError):
+            invalid("Unsupported dynamic version or untracked version file.")
+        else:
+            metadata["version"] = metadata["raw_version"] = value
+    elif not isinstance(dynamic, list) or "version" in dynamic:
         invalid("A static project version is required; dynamic version is unsupported.")
     else:
         try:

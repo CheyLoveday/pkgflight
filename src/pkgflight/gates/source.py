@@ -13,7 +13,7 @@ from ..types import ErrorCode, GateId, GateStatus, InventoryV1
 from .evaluate import GateFact, GateReason
 
 
-SOURCE_PYTHON_MATRIX = ("3.11.13", "3.12.3", "3.13.13")
+SOURCE_PYTHON_MATRIX = ("3.11.13", "3.12.3", "3.13.13", "3.14.11")
 _PYTHON_CELLS = {version.rsplit(".", 1)[0]: version for version in SOURCE_PYTHON_MATRIX}
 _ALWAYS_FORBIDDEN = frozenset({".env", ".git", ".venv", "__pycache__", ".pytest_cache"})
 

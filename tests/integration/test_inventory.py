@@ -100,3 +100,53 @@ def test_tracked_symlink_represents_blocking_observation(fixture_repo, tmp_path)
     result = inspect_project(project)
     assert "link" in result.tracked_paths
     assert any(item.path == "link" and "symlink" in item.summary for item in result.findings)
+
+
+def test_hatch_literal_requires_one_tracked_canonical_value(fixture_repo):
+    project = fixture_repo()
+    source = project / "src/fixture_demo/__about__.py"
+    metadata = project / "pyproject.toml"
+    declaration = metadata.read_text().replace(
+        "setuptools==80.9.0", "hatchling==1.31.0"
+    ).replace("setuptools.build_meta", "hatchling.build").replace(
+        'version = "0.2.0"', 'dynamic = ["version"]'
+    ) + '\n[tool.hatch.version]\npath = "src/fixture_demo/__about__.py"\n'
+    metadata.write_text(declaration)
+    literal = '"""Package metadata."""\n\n__version__ = "0.2.0"\n'
+    source.write_text(literal)
+    assert inspect_project(project).version is None
+    git(project, "add", ".")
+    git(project, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+        "commit", "-m", "Hatch literal")
+    git(project, "tag", "v0.2.0")
+    result = inspect_project(project)
+    assert result.version == result.raw_version == "0.2.0"
+    assert result.commit == result.tag_commit and not result.findings
+    for value in (
+        literal + literal, literal + 'raise RuntimeError()\n',
+        '__version__ = some_call()', '__version__ = "00.2.0"',
+        '    __version__ = "0.2.0"', 'VERSION = "0.2.0"',
+    ):
+        source.write_text(value)
+        assert inspect_project(project).version is None
+    source.write_text(literal)
+    for bad in (declaration + 'source = "vcs"\n',
+                declaration + 'pattern = "custom"\n',
+                declaration.replace("1.31.0", "1.30.0"),
+                declaration.replace("src/", "../src/")):
+        metadata.write_text(bad)
+        assert inspect_project(project).version is None
+    metadata.write_text(declaration)
+    source.unlink()
+    source.symlink_to(metadata)
+    assert inspect_project(project).version is None
+
+
+def test_python_314_cell_is_explicit_and_bounded(fixture_repo):
+    from pkgflight.config import load_policy
+    from pkgflight.gates.source import SOURCE_PYTHON_MATRIX
+
+    doc = (fixture_repo() / "pkgflight.toml").read_bytes()
+    policy = load_policy(doc.replace(b'"3.13"', b'"3.14"'))
+    assert "3.14" in policy.settings["project"]["supported_python"]
+    assert "3.14.11" in SOURCE_PYTHON_MATRIX
