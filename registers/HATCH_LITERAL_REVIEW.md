@@ -26,6 +26,9 @@ The [setup-python release manifest](https://github.com/actions/python-versions/b
 listed 3.14.11. The hash list adds CPython 3.14 macOS arm64 and Linux
 x86-64 wheels from the [rpds-py 2026.9.1 file list](https://pypi.org/project/rpds-py/2026.9.1/#files).
 The fourth cell uses the existing read-only hosted workflow and 15-minute
-job timeout. The matrix still needs live coverage. The untagged ExactCIs
+job timeout. All four jobs [passed on the initial proposal](https://github.com/CheyLoveday/pkgflight/actions/runs/49096071715).
+Source qualification additionally requires an explicit v1.1 policy and
+a tracked version file belonging to a declared import target. Static
+inspection can report the version without granting either gate. The untagged ExactCIs
 candidate changes from a metadata refusal to a missing-tag refusal.
 No adopter promotion or registry operation is part of this change.

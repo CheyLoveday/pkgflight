@@ -185,6 +185,7 @@ class InventoryV1:
     untracked_paths: tuple[str, ...] = ()
     findings: tuple[FindingV1, ...] = ()
     schema_version: str = "pkgflight-inventory/v1"
+    hatch_version_path: str | None = None
 
     def __post_init__(self) -> None:
         _require_version(self.schema_version, "pkgflight-inventory/v1")
@@ -239,6 +240,7 @@ class InventoryV1:
         return {
             field.name: _project_json(getattr(self, field.name))
             for field in fields(self) if field.name != "findings"
+            and (field.name != "hatch_version_path" or self.hatch_version_path is not None)
         } | {"findings": [finding.to_dict() for finding in self.findings]}
 
 

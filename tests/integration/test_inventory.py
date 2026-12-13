@@ -122,6 +122,18 @@ def test_hatch_literal_requires_one_tracked_canonical_value(fixture_repo):
     result = inspect_project(project)
     assert result.version == result.raw_version == "0.2.0"
     assert result.commit == result.tag_commit and not result.findings
+    from dataclasses import replace
+    from pkgflight.config import load_repository_policy
+    from pkgflight.gates.source import assess_source
+    from pkgflight.types import GateId, GateStatus
+
+    policy = load_repository_policy(project)
+    assert assess_source(result, policy).facts()[GateId.G02].status is GateStatus.FAIL
+    upgraded = replace(policy, policy=replace(policy.policy, schema_version="pkgflight-config/v1.1"))
+    assert assess_source(result, upgraded).facts()[GateId.G02].status is GateStatus.PASS
+    unrelated = replace(result, hatch_version_path="src/other/__about__.py",
+                        tracked_paths=result.tracked_paths + ("src/other/__about__.py",))
+    assert assess_source(unrelated, upgraded).facts()[GateId.G02].status is GateStatus.FAIL
     for value in (
         literal + literal, literal + 'raise RuntimeError()\n',
         '__version__ = some_call()', '__version__ = "00.2.0"',

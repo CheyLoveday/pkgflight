@@ -78,6 +78,12 @@ def _identity_reason(inventory: InventoryV1, config: LoadedPolicyV1) -> tuple[Ga
     )):
         return GateReason.METADATA_UNRESOLVED, "Static name, version, Python and backend metadata are required."
     project = config.policy.settings["project"]
+    if inventory.hatch_version_path is not None:
+        sources = {f"src/{target.split('.')[0]}/__about__.py" for target in project["import_targets"]}
+        if (config.policy.schema_version != "pkgflight-config/v1.1"
+                or inventory.hatch_version_path not in sources
+                or inventory.hatch_version_path not in inventory.tracked_paths):
+            return GateReason.METADATA_UNRESOLVED, "Hatch version lookup requires a v1.1 policy and tracked import target."
     if inventory.distribution != project["distribution"]:
         return GateReason.DISTRIBUTION_MISMATCH, "Normalised project and policy distributions differ."
     if inventory.raw_distribution != config.distribution_spelling:
@@ -156,6 +162,7 @@ def assess_source(
             "raw_version": inventory.raw_version, "requires_python": inventory.requires_python,
             "supported_python": list(project["supported_python"]), "backend": inventory.build_backend,
             "tag": inventory.tag,
+            **({"hatch_version_path": inventory.hatch_version_path} if inventory.hatch_version_path else {}),
         }, *identity),
         _evidence(subject, GateId.G03, {
             "tracked_paths": list(inventory.tracked_paths), "unsafe_paths": list(unsafe),

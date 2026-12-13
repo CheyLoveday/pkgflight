@@ -73,6 +73,7 @@ def _static_metadata(root: Path) -> tuple[dict, list[FindingV1]]:
             invalid("Unsupported dynamic version or untracked version file.")
         else:
             metadata["version"] = metadata["raw_version"] = value
+            metadata["hatch_version_path"] = document["tool"]["hatch"]["version"]["path"]
     elif not isinstance(dynamic, list) or "version" in dynamic:
         invalid("A static project version is required; dynamic version is unsupported.")
     else:
