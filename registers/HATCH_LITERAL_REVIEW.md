@@ -3,7 +3,7 @@
 Review date 13 December 2026. The v1 freeze accepts static PEP 621
 versions. This proposal admits a second source form for the same literal
 value. It leaves other dynamic version sources outside the profile.
-It also adds CPython 3.14.11 to the interpreter matrix. Adoption and
+The opt-in configuration `pkgflight-config/v1.1` adds CPython 3.14.11 to the interpreter matrix. Adoption and
 protected publication require their own approval and evidence.
 
 [PEP 621 metadata](https://packaging.python.org/en/latest/specifications/pyproject-toml/#dynamic)

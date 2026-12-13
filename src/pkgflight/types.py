@@ -253,7 +253,8 @@ class PolicyV1:
     schema_version: str = "pkgflight-config/v1"
 
     def __post_init__(self) -> None:
-        _require_version(self.schema_version, "pkgflight-config/v1")
+        if self.schema_version != "pkgflight-config/v1.1":
+            _require_version(self.schema_version, "pkgflight-config/v1")
         object.__setattr__(self, "profile", PolicyProfile(self.profile))
         object.__setattr__(self, "extra_required_gates", _unique_tuple(self.extra_required_gates, GateId))
         if type(self.warnings_as_errors) is not bool:

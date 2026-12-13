@@ -147,6 +147,12 @@ def test_python_314_cell_is_explicit_and_bounded(fixture_repo):
     from pkgflight.gates.source import SOURCE_PYTHON_MATRIX
 
     doc = (fixture_repo() / "pkgflight.toml").read_bytes()
-    policy = load_policy(doc.replace(b'"3.13"', b'"3.14"'))
+    import pytest
+    from pkgflight.types import PkgFlightError
+
+    updated = doc.replace(b'"3.13"', b'"3.14"')
+    with pytest.raises(PkgFlightError):
+        load_policy(updated)
+    policy = load_policy(updated.replace(b"pkgflight-config/v1", b"pkgflight-config/v1.1"))
     assert "3.14" in policy.settings["project"]["supported_python"]
     assert "3.14.11" in SOURCE_PYTHON_MATRIX
