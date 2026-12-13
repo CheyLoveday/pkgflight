@@ -185,6 +185,7 @@ class InventoryV1:
     untracked_paths: tuple[str, ...] = ()
     findings: tuple[FindingV1, ...] = ()
     schema_version: str = "pkgflight-inventory/v1"
+    hatch_version_path: str | None = None
 
     def __post_init__(self) -> None:
         _require_version(self.schema_version, "pkgflight-inventory/v1")
@@ -239,6 +240,7 @@ class InventoryV1:
         return {
             field.name: _project_json(getattr(self, field.name))
             for field in fields(self) if field.name != "findings"
+            and (field.name != "hatch_version_path" or self.hatch_version_path is not None)
         } | {"findings": [finding.to_dict() for finding in self.findings]}
 
 
@@ -253,7 +255,8 @@ class PolicyV1:
     schema_version: str = "pkgflight-config/v1"
 
     def __post_init__(self) -> None:
-        _require_version(self.schema_version, "pkgflight-config/v1")
+        if self.schema_version != "pkgflight-config/v1.1":
+            _require_version(self.schema_version, "pkgflight-config/v1")
         object.__setattr__(self, "profile", PolicyProfile(self.profile))
         object.__setattr__(self, "extra_required_gates", _unique_tuple(self.extra_required_gates, GateId))
         if type(self.warnings_as_errors) is not bool:

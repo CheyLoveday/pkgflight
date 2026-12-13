@@ -173,6 +173,12 @@ def _source_records(records: dict, source: dict, claim: dict, distribution: dict
     paths = bodies["G03"]
     _expect(isinstance(paths["tracked_paths"], list) and "pyproject.toml" in validate_paths(paths["tracked_paths"])
             and paths["unsafe_paths"] == [] and paths["path_validation_error"] is None, "source_path_evidence", "G03")
+    if "hatch_version_path" in identity:
+        expected = {f"src/{target.split('.')[0]}/__about__.py"
+                    for target in policy.settings["project"]["import_targets"]}
+        _expect(policy.schema_version == "pkgflight-config/v1.1" and identity["backend"] == "hatchling.build"
+                and identity["hatch_version_path"] in expected
+                and identity["hatch_version_path"] in paths["tracked_paths"], "source_identity_evidence", "G02")
     data = records["G04"]["observation"]
     commands = tuple(CheckCommand(row["id"], tuple(row["argv"]), row["timeout_seconds"], row["required"])
                      for row in policy.settings["checks"]["commands"])

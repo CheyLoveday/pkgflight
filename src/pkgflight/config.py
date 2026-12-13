@@ -8,7 +8,7 @@ import tomllib
 import unicodedata
 
 from .evidence.canonical import EvidenceError, canonical_bytes
-from .evidence.schema import CONFIG, validate_document
+from .evidence.schema import CONFIG, CONFIG_11, validate_document
 from .paths import UnsafePathError, read_bytes, relative_parts, validate_paths
 from .types import (
     ErrorCode, GateId, PkgFlightError, PolicyProfile, PolicyV1, normalize_distribution_name,
@@ -75,7 +75,7 @@ def _validate_semantics(config: dict) -> None:
     project["distribution"] = normalize_distribution_name(project["distribution"])
     if any(not all(part.isidentifier() for part in target.split(".")) for target in project["import_targets"]):
         raise ValueError("import targets must be dotted Python identifiers")
-    if any(value not in {"3.11", "3.12", "3.13"} for value in project["supported_python"]):
+    if any(value not in {"3.11", "3.12", "3.13", "3.14"} for value in project["supported_python"]):
         raise ValueError("unsupported Python cell")
     commands = config["checks"]["commands"]
     if len({require_command_id(command["id"]) for command in commands}) != len(commands):
@@ -96,7 +96,7 @@ def _parse_policy(raw_toml: bytes) -> tuple[PolicyV1, str]:
         raise PkgFlightError(ErrorCode.CONFIG_INVALID, "Configuration exceeds its read limit.")
     try:
         config = tomllib.loads(raw_toml.decode("utf-8"))
-        validate_document(config, CONFIG)
+        validate_document(config, CONFIG_11 if config.get("schema_version") == CONFIG_11 else CONFIG)
         distribution_spelling = config["project"]["distribution"]
         _validate_semantics(config)
         return PolicyV1.from_dict(config), distribution_spelling

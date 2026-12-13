@@ -1,5 +1,6 @@
 """Validate versioned evidence using only the installed v1 schemas."""
 
+from copy import deepcopy
 from functools import cache
 from importlib.resources import files
 import re
@@ -13,6 +14,7 @@ from .canonical import EvidenceError, canonical_bytes, read_json
 
 
 CONFIG = "pkgflight-config/v1"
+CONFIG_11 = "pkgflight-config/v1.1"
 GATE = "pkgflight-gate/v1"
 CANDIDATE = "pkgflight-candidate/v1"
 PUBLICATION = "pkgflight-publication/v1"
@@ -28,6 +30,14 @@ _SCHEMAS = {
 def _validators():
     root = files("pkgflight").joinpath("contracts")
     schemas = {version: read_json(root.joinpath(name).read_bytes()) for version, name in _SCHEMAS.items()}
+    # The original schema and its canonical bytes remain frozen. The only
+    # structural change for opt-in 1.1 policies is the additional Python cell.
+    revised = deepcopy(schemas[CONFIG])
+    revised["$id"] = revised["$id"].replace("-v1.schema", "-v1.1.schema")
+    revised["properties"]["schema_version"]["const"] = CONFIG_11
+    cells = revised["properties"]["project"]["properties"]["supported_python"]
+    cells["items"]["pattern"] = r"^3\.(11|12|13|14)$"
+    schemas[CONFIG_11] = revised
     registry = Registry().with_resources((schema["$id"], Resource.from_contents(schema))
                                          for schema in schemas.values())
     for schema in schemas.values():
@@ -76,7 +86,7 @@ def _candidate(document: dict) -> None:
 
 def validate_document(document: dict, version: str) -> None:
     canonical_bytes(document)
-    if version not in _SCHEMAS or document.get("schema_version") != version:
+    if version not in _validators() or document.get("schema_version") != version:
         raise EvidenceError("unsupported_schema_version", "$.schema_version")
     try:
         _validators()[version].validate(document)
